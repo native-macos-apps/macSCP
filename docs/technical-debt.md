@@ -189,3 +189,7 @@ Tuy nhiên, quá trình phát triển tích lũy một số khoản nợ kỹ th
 
 - [ ] **P2 — Tô màu theo snapshot toàn bộ file:** `macSCP/Features/Editor/Components/EditorSyntaxHighlighter.swift:40-51` phân tích và truy vấn lại toàn bộ snapshot sau mỗi đợt nhập. Editor dùng màu mặc định khi vượt 1.048.576 đơn vị UTF-16 để giới hạn chi phí. Đo độ trễ trên JSON, Bash, YAML lớn rồi tận dụng cây cú pháp trước đó và chỉ cập nhật các vùng thay đổi.
 - [ ] **P2 — Grammar YAML ghim bản vá SwiftPM:** `macSCP.xcodeproj/project.pbxproj:928-935` ghim commit của [PR Tree-sitter YAML #46](https://github.com/tree-sitter-grammars/tree-sitter-yaml/pull/46) để biên dịch `scanner.c`. Chuyển về package chính thức khi bản phát hành đã bao gồm scanner và kiểm tra lại build cùng test YAML.
+
+### 5.3. Cập nhật chỉ mục số dòng
+
+- [ ] **P2 — Chỉ mục số dòng được tạo lại khi thay đổi văn bản:** `macSCP/Features/Editor/Components/EditorLineNumberRuler.swift:82-94` duyệt toàn bộ buffer để cập nhật vị trí đầu dòng. Với tài liệu lớn, có thể dùng vùng chỉnh sửa của TextKit để cập nhật chỉ các dòng liên quan. Cột số dòng hiện chỉ vẽ phần đang hiển thị.

@@ -11,12 +11,14 @@ related_files:
   - MacSCP/Features/Editor/Components/EditorContentView.swift
   - MacSCP/Features/Editor/Components/EditorSyntaxHighlighter.swift
   - MacSCP/Features/Editor/Components/EditorTextView.swift
+  - macSCP/Features/Editor/Components/EditorLineNumberRuler.swift
   - MacSCP/Features/Editor/Components/EditorStatusBar.swift
   - MacSCP/Features/Editor/Components/SearchReplaceBar.swift
   - MacSCP/Features/Editor/Components/EditorWindowAccessor.swift
 related_debt:
   - docs/technical-debt.md#14-mất-dữ-liệu-âm-thầm-khi-đọc-file-non-utf-8
   - docs/technical-debt.md#52-tô-màu-cú-pháp-theo-snapshot
+  - docs/technical-debt.md#53-cập-nhật-chỉ-mục-số-dòng
 ---
 
 # SPEC-07: Built-in File Editor
@@ -35,6 +37,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 4. `EditorStatusBar` hiển thị thời gian thực: số dòng (`lineCount`), số từ (`wordCount`), số ký tự (`characterCount`).
 5. Editor AppKit tô màu cú pháp cục bộ bằng Tree-sitter theo đuôi file: JSON (`.json`), Bash (`.sh`, `.bash`) và YAML (`.yaml`, `.yml`). Các file khác hiển thị văn bản thuần.
 6. Với ba ngôn ngữ trên, Enter giữ khoảng trắng đầu dòng và tăng một mức sau ký hiệu mở khối thông dụng. Tab chèn hai space hoặc thụt các dòng được chọn. Shift+Tab giảm một mức. Với file khác, editor dùng hành vi nhập liệu mặc định của AppKit.
+7. Cột bên trái hiển thị số dòng từ 1 cho mọi file văn bản và cuộn cùng nội dung. Mỗi dòng trong file có một số, kể cả dòng trống. Khi một dòng dài chiếm nhiều hàng hiển thị, chỉ hàng đầu có nhãn số.
 
 ### Flow 2: Lưu, Tải lại & Hoàn tác
 - **Save (`save()`):** Chụp snapshot buffer, ghi qua repository và cập nhật `savedContent` bằng snapshot đã ghi thành công. Chỉnh sửa phát sinh trong khi ghi vẫn được đánh dấu chưa lưu.
@@ -91,6 +94,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 - [ ] Mở nhiều cửa sổ Editor cùng lúc hoạt động độc lập.
 - [ ] JSON, Bash và YAML được tô màu khi mở và sau khi sửa. Màu không thay đổi nội dung, lựa chọn văn bản hoặc lịch sử Undo.
 - [ ] Enter, Tab và Shift+Tab giữ đúng mức thụt lề và hoạt động với Undo.
+- [ ] Số dòng cập nhật khi thêm hoặc xóa dòng, cuộn, hoặc tải lại file. Dòng trống cuối file có số dòng riêng và file rỗng bắt đầu từ dòng 1.
 
 ---
 
@@ -98,3 +102,4 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 - ~~**P0 — Editor có thể đánh dấu đã lưu các chỉnh sửa phát sinh trong lúc chờ ghi**~~ (Đã xử lý — 2026-11-27: dùng snapshot và kiểm tra buffer khi tự đóng).
 - ~~**P0 — Nguy cơ mất dữ liệu với file non-UTF-8**~~ (Đã xử lý — 2026-11-26: `SFTPSession`, `S3Session`, và `LocalFileRepository` đều throw `AppError.invalidFileEncoding` khi file không phải UTF-8 hợp lệ).
 - **P2 — Highlight theo snapshot và bản vá SwiftPM của grammar YAML:** xem [Technical debt](../technical-debt.md#52-tô-màu-cú-pháp-theo-snapshot).
+- **P2 — Chỉ mục số dòng được tạo lại khi thay đổi văn bản:** xem [Technical debt](../technical-debt.md#53-cập-nhật-chỉ-mục-số-dòng).

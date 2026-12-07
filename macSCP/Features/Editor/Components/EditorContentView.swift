@@ -51,6 +51,9 @@ private struct NativeFileEditor: NSViewRepresentable {
         textView.string = content
         textView.delegate = context.coordinator
         scrollView.documentView = textView
+        scrollView.verticalRulerView = EditorLineNumberRuler(scrollView: scrollView, textView: textView)
+        scrollView.hasVerticalRuler = true
+        scrollView.rulersVisible = true
         context.coordinator.updateHighlighting(in: textView)
 
         return scrollView
