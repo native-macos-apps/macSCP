@@ -5,7 +5,7 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/macnev2013/macSCP/main/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>fkQ0x2i5js+9C0o32jJlZOUhNV3zCAC74nKKSUu1cUI=</string>
 	<key>SUScheduledCheckInterval</key>

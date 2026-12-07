@@ -4,6 +4,10 @@
 >
 > **Quy mô mã nguồn:** 30.223 dòng Swift được Git theo dõi
 
+## Các khoản nợ mở ngày 2026-12-07
+
+- [ ] **P1 — Bản đã cài vẫn dùng feed Sparkle cũ.** [Info.plist](../macSCP/Info.plist#L7-L10) đóng gói địa chỉ feed và khóa công khai vào từng bản build. Feed mới trên `main` sẽ có mục cập nhật sau lần phát hành có chữ ký đầu tiên. Để chuyển tự động cho các bản đã cài, cần phát hành bản chuyển tiếp có chữ ký hợp lệ và cập nhật feed trên repo cũ. Người dùng có thể chuyển bằng cách cài bản mới đã trỏ sang feed mới.
+
 ## Các khoản nợ mở ngày 2026-11-27
 
 ### P0 — Ghi stream lỗi làm mất nội dung file đích local

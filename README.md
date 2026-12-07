@@ -138,6 +138,8 @@ macSCP is a modern, native macOS application built with SwiftUI that provides se
 3. Drag macSCP to your Applications folder
 4. Launch macSCP from Applications
 
+If your installed copy still checks for updates from the old repository, install a release built with the new Sparkle feed from [GitHub Releases](https://github.com/native-macos-apps/macSCP/releases).
+
 ### Requirements
 - macOS 15.0 (Sequoia) or later
 - For SFTP: SSH access to remote servers
@@ -315,8 +317,7 @@ This project is licensed under CC0 1.0 Universal - see the [LICENSE](LICENSE) fi
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/native-macos-apps/macSCP/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/native-macos-apps/macSCP/discussions)
+See [GitHub Issues](https://github.com/native-macos-apps/macSCP/issues) for the project’s issue tracker.
 
 ---
 

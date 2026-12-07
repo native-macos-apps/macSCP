@@ -16,6 +16,10 @@ env:
   SCHEME: macSCP
   PROJECT: macSCP.xcodeproj
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build and Create DMG
@@ -50,13 +54,15 @@ jobs:
         run: |
           xcodebuild -resolvePackageDependencies \
             -project ${{ env.PROJECT }} \
-            -scheme ${{ env.SCHEME }}
+            -scheme ${{ env.SCHEME }} \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages"
 
       - name: Build and Archive
         run: |
           xcodebuild archive \
             -project ${{ env.PROJECT }} \
             -scheme ${{ env.SCHEME }} \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \
             -configuration Release \
             -archivePath build/${{ env.APP_NAME }}.xcarchive \
             MARKETING_VERSION=${{ steps.version.outputs.version }} \
@@ -93,12 +99,108 @@ jobs:
           ls -lh "$DMG_NAME"
         id: dmg
 
+      - name: Sign DMG for Sparkle
+        id: sparkle
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          DMG_NAME: ${{ steps.dmg.outputs.dmg_name }}
+        run: |
+          if [ -z "$SPARKLE_PRIVATE_KEY" ]; then
+            echo "::error::Configure SPARKLE_PRIVATE_KEY in this repository before publishing a Sparkle update."
+            exit 1
+          fi
+
+          SIGN_UPDATE="$RUNNER_TEMP/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
+          ED_SIGNATURE=$(printf '%s\n' "$SPARKLE_PRIVATE_KEY" | "$SIGN_UPDATE" --ed-key-file - -p "$DMG_NAME")
+          test -n "$ED_SIGNATURE"
+          APP_PLIST="build/$APP_NAME.app/Contents/Info.plist"
+          DMG_SIZE=$(stat -f%z "$DMG_NAME")
+          MINIMUM_SYSTEM_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$APP_PLIST")
+
+          {
+            echo "signature=$ED_SIGNATURE"
+            echo "size=$DMG_SIZE"
+            echo "minimum_system_version=$MINIMUM_SYSTEM_VERSION"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
+          tag_name: ${{ github.ref_name }}
           name: ${{ env.APP_NAME }} v${{ steps.version.outputs.version }}
-          files: ${{ env.APP_NAME }}-${{ steps.version.outputs.version }}.dmg
+          files: ${{ steps.dmg.outputs.dmg_name }}
+          fail_on_unmatched_files: true
           draft: false
           generate_release_notes: true
+
+      - name: Publish Sparkle appcast
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          DMG_NAME: ${{ steps.dmg.outputs.dmg_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+          ED_SIGNATURE: ${{ steps.sparkle.outputs.signature }}
+          DMG_SIZE: ${{ steps.sparkle.outputs.size }}
+          MINIMUM_SYSTEM_VERSION: ${{ steps.sparkle.outputs.minimum_system_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git switch --detach --discard-changes FETCH_HEAD
+
+            python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from email.utils import formatdate
+          from urllib.parse import quote
+
+          namespace = "http://www.andymatuschak.org/xml-namespaces/sparkle"
+          ET.register_namespace("sparkle", namespace)
+
+          repository = f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}'
+          tag = quote(os.environ["GITHUB_REF_NAME"], safe="")
+          asset = quote(os.environ["DMG_NAME"], safe="")
+          download_url = f"{repository}/releases/download/{tag}/{asset}"
+          version = os.environ["RELEASE_VERSION"]
+          build = os.environ["BUILD_NUMBER"]
+
+          appcast = ET.parse("appcast.xml")
+          channel = appcast.getroot().find("channel")
+          for item in channel.findall("item"):
+              enclosure = item.find("enclosure")
+              if enclosure is not None and enclosure.get("url") == download_url:
+                  channel.remove(item)
+
+          item = ET.Element("item")
+          ET.SubElement(item, "title").text = f"Version {version}"
+          ET.SubElement(item, "link").text = f"{repository}/releases/tag/{tag}"
+          ET.SubElement(item, "pubDate").text = formatdate(usegmt=True)
+          ET.SubElement(item, f"{{{namespace}}}version").text = build
+          ET.SubElement(item, f"{{{namespace}}}shortVersionString").text = version
+          ET.SubElement(item, f"{{{namespace}}}minimumSystemVersion").text = os.environ["MINIMUM_SYSTEM_VERSION"]
+          ET.SubElement(item, "enclosure", {
+              "url": download_url,
+              "type": "application/octet-stream",
+              "length": os.environ["DMG_SIZE"],
+              f"{{{namespace}}}edSignature": os.environ["ED_SIGNATURE"],
+          })
+          first_item = channel.find("item")
+          position = len(channel) if first_item is None else list(channel).index(first_item)
+          channel.insert(position, item)
+          ET.indent(appcast, space="    ")
+          appcast.write("appcast.xml", encoding="utf-8", xml_declaration=True)
+          with open("appcast.xml", "a", encoding="utf-8") as feed:
+              feed.write("\n")
+          PY
+
+            git add appcast.xml
+            git commit -m "Update Sparkle appcast for $GITHUB_REF_NAME"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+          done
+          exit 1

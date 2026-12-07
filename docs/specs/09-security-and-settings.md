@@ -2,7 +2,7 @@
 id: SPEC-09
 title: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
 status: active
-last_updated: 2026-11-26
+last_updated: 2026-12-07
 related_files:
   - MacSCP/Services/AppLockManager.swift
   - MacSCP/Services/BiometricAuthService.swift
@@ -47,7 +47,9 @@ Gồm 4 tab (`SettingsTab`):
 
 ### Flow 3: Tự động Cập nhật (Sparkle)
 - `MacSCPApp` khởi tạo `SPUStandardUpdaterController(startingUpdater: true, ...)`.
-- Thêm menu item **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) ngay sau `.appInfo` trong thanh menu ứng dụng, đối chiếu phiên bản từ `appcast.xml`.
+- Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
+- Workflow phát hành theo tag ký DMG bằng secret `SPARKLE_PRIVATE_KEY` của repo mới, rồi cập nhật `appcast.xml` trên `main` sau khi tải DMG lên GitHub Releases. Khóa ký phải tương ứng với `SUPublicEDKey` của ứng dụng.
+- Các bản từng cài với URL feed cũ cần cài bản đã dùng feed mới để chuyển sang nhận cập nhật từ repo mới. [GitHub Releases](https://github.com/native-macos-apps/macSCP/releases)
 
 ---
 
@@ -90,7 +92,7 @@ Gồm 4 tab (`SettingsTab`):
 ## 7. Acceptance Criteria
 - [ ] Bật App Lock khóa toàn bộ cửa sổ khi mở lại app; tắt App Lock yêu cầu xác thực thành công.
 - [ ] Cả 4 tab trong Settings lưu và áp dụng thay đổi ngay lập tức.
-- [ ] Menu "Check for Updates…" hoạt động với Sparkle updater.
+- [ ] Menu **Check for Updates…** đọc feed mới và có thể cài bản cập nhật đã ký từ GitHub Releases.
 
 ---
 
