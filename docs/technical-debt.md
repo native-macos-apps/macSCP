@@ -6,6 +6,9 @@
 
 ## Các khoản nợ mở ngày 2026-12-07
 
+- [ ] **P2 — Scheme build local chưa được Git theo dõi.** [build-local.sh:12](../build-local.sh#L12) yêu cầu scheme `macSCP (Local)`. [.gitignore:43](../.gitignore#L43) loại thư mục dự án khỏi các tệp mới được theo dõi, nên bản checkout mới có thể thiếu scheme dù đã có project và script. Theo dõi tệp shared scheme và xác nhận `./build-local.sh` từ một checkout mới.
+- [ ] **P2 — Build phase ghi phiên bản chạy lặp và không cập nhật plist.** [project.pbxproj:293–306](../macSCP.xcodeproj/project.pbxproj#L293-L306) đánh dấu phase luôn chạy và dùng escape kép cho xuống dòng. Script được Xcode sinh ra chứa ký tự `\n` nguyên văn, nên phần lệnh bị gộp vào dòng chú thích. Xác định nguồn phiên bản build local, chuyển logic cần thiết sang script có thể kiểm tra và khai báo đầu vào, đầu ra để Xcode bỏ qua phase khi các giá trị không đổi. [Release workflow:68–69](../.github/workflows/release.yml#L68-L69) đã truyền phiên bản qua build settings.
+- [ ] **P2 — Build local khởi tạo Xcode hai lần cho mỗi lượt.** [build-local.sh:60–65](../build-local.sh#L60-L65) chạy `xcodebuild` lần nữa để tìm app bundle sau khi build. Đo chi phí truy vấn riêng và tìm cách lấy đường dẫn sản phẩm từ cùng lượt build trong khi vẫn dùng DerivedData của Xcode.
 - [ ] **P1 — Bản đã cài vẫn dùng feed Sparkle cũ.** [Info.plist](../macSCP/Info.plist#L7-L10) đóng gói địa chỉ feed và khóa công khai vào từng bản build. Feed mới trên `main` sẽ có mục cập nhật sau lần phát hành có chữ ký đầu tiên. Để chuyển tự động cho các bản đã cài, cần phát hành bản chuyển tiếp có chữ ký hợp lệ và cập nhật feed trên repo cũ. Người dùng có thể chuyển bằng cách cài bản mới đã trỏ sang feed mới.
 
 ## Các khoản nợ mở ngày 2026-11-27

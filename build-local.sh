@@ -12,6 +12,13 @@ APP_NAME="macSCP"
 SCHEME="macSCP (Local)"
 CONFIGURATION="Local"
 OUTPUT_DIR="${PROJECT_DIR}/build"
+XCODE_PATH="/usr/bin:/bin:/usr/sbin:/sbin"
+XCODE_ARGS=(
+    -project "${PROJECT_DIR}/macSCP.xcodeproj"
+    -scheme "${SCHEME}"
+    -configuration "${CONFIGURATION}"
+    -skipPackageUpdates
+)
 
 INSTALL=false
 OPEN_APP=false
@@ -44,20 +51,16 @@ done
 
 echo "🚀 Building ${APP_NAME} locally (Scheme: '${SCHEME}', Config: '${CONFIGURATION}')..."
 
+# Xcode includes PATH and terminal-dependent diagnostics in build signatures.
+# Keep the tool paths stable and always give xcodebuild a pipe for output.
+BUILD_FORMATTER=cat
 if command -v xcpretty >/dev/null 2>&1; then
-    xcodebuild build \
-        -project "${PROJECT_DIR}/macSCP.xcodeproj" \
-        -scheme "${SCHEME}" \
-        -configuration "${CONFIGURATION}" | xcpretty
-else
-    xcodebuild build \
-        -project "${PROJECT_DIR}/macSCP.xcodeproj" \
-        -scheme "${SCHEME}" \
-        -configuration "${CONFIGURATION}"
+    BUILD_FORMATTER=xcpretty
 fi
+PATH="${XCODE_PATH}" /usr/bin/xcodebuild build "${XCODE_ARGS[@]}" 2>&1 | "${BUILD_FORMATTER}"
 
 # Locate the built product
-BUILD_SETTINGS=$(xcodebuild -project "${PROJECT_DIR}/macSCP.xcodeproj" -scheme "${SCHEME}" -configuration "${CONFIGURATION}" -showBuildSettings 2>/dev/null)
+BUILD_SETTINGS=$(PATH="${XCODE_PATH}" /usr/bin/xcodebuild "${XCODE_ARGS[@]}" -showBuildSettings)
 BUILT_PRODUCTS_DIR=$(awk -F' = ' '/^[[:space:]]*BUILT_PRODUCTS_DIR =/ && !found { print $2; found = 1 }' <<< "${BUILD_SETTINGS}")
 FULL_PRODUCT_NAME=$(awk -F' = ' '/^[[:space:]]*FULL_PRODUCT_NAME =/ && !found { print $2; found = 1 }' <<< "${BUILD_SETTINGS}")
 

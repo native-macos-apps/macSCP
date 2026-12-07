@@ -2,7 +2,7 @@
 id: SPEC-00
 title: Kiến trúc Tổng thể MacSCP
 status: active
-last_updated: 2026-11-27
+last_updated: 2026-12-07
 related_files:
   - MacSCP/App/MacSCPApp.swift
   - MacSCP/App/DependencyContainer.swift
@@ -81,6 +81,12 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 - **`SwiftTerm`**: Terminal emulator (VT100/Xterm) tích hợp trực tiếp trong ứng dụng cho phiên SSH tương tác.
 - **`aws-sdk-swift`**: Kết nối Amazon S3 và các dịch vụ S3-compatible (MinIO, DigitalOcean Spaces, Cloudflare R2, v.v.).
 - **`Sparkle`**: Cơ chế kiểm tra và cập nhật phiên bản tự động (`SPUStandardUpdaterController`, `appcast.xml`).
+
+### Build local
+
+- `./run-local.sh` dùng scheme `macSCP (Local)` và cấu hình `Local`, ký ad hoc rồi mở `build/macSCP.app`.
+- Các lần chạy dùng lại DerivedData của Xcode. Script cố định `PATH` của công cụ build và dùng pipe cho log để đầu vào của các tác vụ build ổn định giữa các phiên terminal. SwiftPM bỏ kiểm tra cập nhật từ xa khi build local.
+- Hai lần build liên tiếp mà mã nguồn, toolchain, cấu hình và dependency không đổi phải dùng lại kết quả biên dịch Swift/C.
 
 ---
 
