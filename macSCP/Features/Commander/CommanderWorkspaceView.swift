@@ -70,7 +70,9 @@ struct CommanderWorkspaceView: View {
                         Text(viewModel.rightPane.contentType.title).tag(PanePosition.right)
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 180)
+                    .labelsHidden()
+                    .frame(maxWidth: 180)
+                    .fixedSize(horizontal: true, vertical: false)
                 }
             }
 
