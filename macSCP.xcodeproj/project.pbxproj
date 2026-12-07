@@ -13,6 +13,10 @@
 		47S3SOTO2F3000000000A1A1 /* AWSS3 in Frameworks */ = {isa = PBXBuildFile; productRef = 47S3SOTO2F3000000000A1A0 /* AWSS3 */; };
 		47SSH0012F30000000000001 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 47SSH0012F30000000000000 /* NIOSSH */; };
 		47TRM0012F30000000000001 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 47TRM0012F30000000000000 /* SwiftTerm */; };
+		47AEE1722F90000000000102 /* SwiftTreeSitter in Frameworks */ = {isa = PBXBuildFile; productRef = 47AEE1722F90000000000101 /* SwiftTreeSitter */; };
+		47AEE1722F90000000000202 /* TreeSitterJSON in Frameworks */ = {isa = PBXBuildFile; productRef = 47AEE1722F90000000000201 /* TreeSitterJSON */; };
+		47AEE1722F90000000000302 /* TreeSitterBash in Frameworks */ = {isa = PBXBuildFile; productRef = 47AEE1722F90000000000301 /* TreeSitterBash */; };
+		47AEE1722F90000000000402 /* TreeSitterYAML in Frameworks */ = {isa = PBXBuildFile; productRef = 47AEE1722F90000000000401 /* TreeSitterYAML */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -86,6 +90,10 @@
 				47NIO0012F30000000000001 /* NIOCore in Frameworks */,
 				47NIO0022F30000000000001 /* NIOPosix in Frameworks */,
 				47S3SOTO2F3000000000A1A1 /* AWSS3 in Frameworks */,
+				47AEE1722F90000000000102 /* SwiftTreeSitter in Frameworks */,
+				47AEE1722F90000000000202 /* TreeSitterJSON in Frameworks */,
+				47AEE1722F90000000000302 /* TreeSitterBash in Frameworks */,
+				47AEE1722F90000000000402 /* TreeSitterYAML in Frameworks */,
 				47TRM0012F30000000000001 /* SwiftTerm in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -169,6 +177,10 @@
 				47NIO0022F30000000000000 /* NIOPosix */,
 				47S3SOTO2F3000000000A1A0 /* AWSS3 */,
 				47AD46FA2F3E3B2E0043EA07 /* Sparkle */,
+				47AEE1722F90000000000101 /* SwiftTreeSitter */,
+				47AEE1722F90000000000201 /* TreeSitterJSON */,
+				47AEE1722F90000000000301 /* TreeSitterBash */,
+				47AEE1722F90000000000401 /* TreeSitterYAML */,
 				47TRM0012F30000000000000 /* SwiftTerm */,
 			);
 			productName = macSCP;
@@ -235,6 +247,10 @@
 				47NIO0012F3000000000A1A2 /* XCRemoteSwiftPackageReference "swift-nio" */,
 				47S3SOTO2F3000000000A1A2 /* XCRemoteSwiftPackageReference "aws-sdk-swift" */,
 				47AD46F92F3E3B2E0043EA07 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				47AEE1722F90000000000100 /* XCRemoteSwiftPackageReference "swift-tree-sitter" */,
+				47AEE1722F90000000000200 /* XCRemoteSwiftPackageReference "tree-sitter-json" */,
+				47AEE1722F90000000000300 /* XCRemoteSwiftPackageReference "tree-sitter-bash" */,
+				47AEE1722F90000000000400 /* XCRemoteSwiftPackageReference "tree-sitter-yaml" */,
 				47TRM0012F3000000000A1A2 /* XCRemoteSwiftPackageReference "SwiftTerm" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -885,6 +901,38 @@
 				minimumVersion = 1.2.0;
 			};
 		};
+		47AEE1722F90000000000100 /* XCRemoteSwiftPackageReference "swift-tree-sitter" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tree-sitter/swift-tree-sitter";
+			requirement = {
+				kind = exactVersion;
+				version = 0.25.0;
+			};
+		};
+		47AEE1722F90000000000200 /* XCRemoteSwiftPackageReference "tree-sitter-json" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tree-sitter/tree-sitter-json";
+			requirement = {
+				kind = exactVersion;
+				version = 0.24.8;
+			};
+		};
+		47AEE1722F90000000000300 /* XCRemoteSwiftPackageReference "tree-sitter-bash" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tree-sitter/tree-sitter-bash";
+			requirement = {
+				kind = exactVersion;
+				version = 0.25.1;
+			};
+		};
+		47AEE1722F90000000000400 /* XCRemoteSwiftPackageReference "tree-sitter-yaml" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/iliaskarim/tree-sitter-yaml";
+			requirement = {
+				kind = revision;
+				revision = 36c673c7f3f0da95e8e300b0875a3b8c12e4fee6;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -917,6 +965,26 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 47TRM0012F3000000000A1A2 /* XCRemoteSwiftPackageReference "SwiftTerm" */;
 			productName = SwiftTerm;
+		};
+		47AEE1722F90000000000101 /* SwiftTreeSitter */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 47AEE1722F90000000000100 /* XCRemoteSwiftPackageReference "swift-tree-sitter" */;
+			productName = SwiftTreeSitter;
+		};
+		47AEE1722F90000000000201 /* TreeSitterJSON */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 47AEE1722F90000000000200 /* XCRemoteSwiftPackageReference "tree-sitter-json" */;
+			productName = TreeSitterJSON;
+		};
+		47AEE1722F90000000000301 /* TreeSitterBash */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 47AEE1722F90000000000300 /* XCRemoteSwiftPackageReference "tree-sitter-bash" */;
+			productName = TreeSitterBash;
+		};
+		47AEE1722F90000000000401 /* TreeSitterYAML */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 47AEE1722F90000000000400 /* XCRemoteSwiftPackageReference "tree-sitter-yaml" */;
+			productName = TreeSitterYAML;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

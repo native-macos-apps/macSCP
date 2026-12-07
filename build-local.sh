@@ -5,7 +5,7 @@
 # (Ad-hoc signing / Sign to Run Locally - no Apple Developer Team needed).
 # ==============================================================================
 
-set -e
+set -eo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME="macSCP"
@@ -58,8 +58,8 @@ fi
 
 # Locate the built product
 BUILD_SETTINGS=$(xcodebuild -project "${PROJECT_DIR}/macSCP.xcodeproj" -scheme "${SCHEME}" -configuration "${CONFIGURATION}" -showBuildSettings 2>/dev/null)
-BUILT_PRODUCTS_DIR=$(echo "${BUILD_SETTINGS}" | grep -E '^[[:space:]]*BUILT_PRODUCTS_DIR =' | head -1 | awk -F' = ' '{print $2}')
-FULL_PRODUCT_NAME=$(echo "${BUILD_SETTINGS}" | grep -E '^[[:space:]]*FULL_PRODUCT_NAME =' | head -1 | awk -F' = ' '{print $2}')
+BUILT_PRODUCTS_DIR=$(awk -F' = ' '/^[[:space:]]*BUILT_PRODUCTS_DIR =/ && !found { print $2; found = 1 }' <<< "${BUILD_SETTINGS}")
+FULL_PRODUCT_NAME=$(awk -F' = ' '/^[[:space:]]*FULL_PRODUCT_NAME =/ && !found { print $2; found = 1 }' <<< "${BUILD_SETTINGS}")
 
 if [ -z "${FULL_PRODUCT_NAME}" ]; then
     FULL_PRODUCT_NAME="${APP_NAME}.app"
@@ -94,5 +94,5 @@ if [ "${OPEN_APP}" = true ]; then
         TARGET_TO_OPEN="/Applications/${FULL_PRODUCT_NAME}"
     fi
     echo "🎉 Launching ${TARGET_TO_OPEN}..."
-    open "${TARGET_TO_OPEN}"
+    open -n "${TARGET_TO_OPEN}"
 fi

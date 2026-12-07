@@ -2,18 +2,21 @@
 id: SPEC-07
 title: Built-in File Editor
 status: active
-last_updated: 2026-11-27
+last_updated: 2026-12-07
 related_files:
   - MacSCP/Features/Editor/FileEditorWindow.swift
   - MacSCP/Features/Editor/FileEditorView.swift
   - MacSCP/Features/Editor/FileEditorViewModel.swift
   - MacSCP/Features/Editor/Components/EditorHeaderView.swift
   - MacSCP/Features/Editor/Components/EditorContentView.swift
+  - MacSCP/Features/Editor/Components/EditorSyntaxHighlighter.swift
+  - MacSCP/Features/Editor/Components/EditorTextView.swift
   - MacSCP/Features/Editor/Components/EditorStatusBar.swift
   - MacSCP/Features/Editor/Components/SearchReplaceBar.swift
   - MacSCP/Features/Editor/Components/EditorWindowAccessor.swift
 related_debt:
   - docs/technical-debt.md#14-mất-dữ-liệu-âm-thầm-khi-đọc-file-non-utf-8
+  - docs/technical-debt.md#52-tô-màu-cú-pháp-theo-snapshot
 ---
 
 # SPEC-07: Built-in File Editor
@@ -30,6 +33,8 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 2. Nội dung file được đọc qua `fileRepository.readFileContent(at:)` và nạp vào `FileEditorViewModel` trong cửa sổ `FileEditorWindow` (hỗ trợ mở nhiều cửa sổ song song).
 3. Theo dõi trạng thái thay đổi (`hasChanges = content != savedContent`) để hiển thị chỉ báo chưa lưu trên `EditorHeaderView` / tiêu đề cửa sổ.
 4. `EditorStatusBar` hiển thị thời gian thực: số dòng (`lineCount`), số từ (`wordCount`), số ký tự (`characterCount`).
+5. Editor AppKit tô màu cú pháp cục bộ bằng Tree-sitter theo đuôi file: JSON (`.json`), Bash (`.sh`, `.bash`) và YAML (`.yaml`, `.yml`). Các file khác hiển thị văn bản thuần.
+6. Với ba ngôn ngữ trên, Enter giữ khoảng trắng đầu dòng và tăng một mức sau ký hiệu mở khối thông dụng. Tab chèn hai space hoặc thụt các dòng được chọn. Shift+Tab giảm một mức. Với file khác, editor dùng hành vi nhập liệu mặc định của AppKit.
 
 ### Flow 2: Lưu, Tải lại & Hoàn tác
 - **Save (`save()`):** Chụp snapshot buffer, ghi qua repository và cập nhật `savedContent` bằng snapshot đã ghi thành công. Chỉnh sửa phát sinh trong khi ghi vẫn được đánh dấu chưa lưu.
@@ -76,6 +81,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 ## 6. Security, Concurrency & Invariants
 - Không bao giờ mất nội dung người dùng đang soạn khi thao tác `save()` thất bại.
 - Đóng cửa sổ editor phải giải phóng session mạng đã cấp riêng cho cửa sổ đó.
+- Màu cú pháp là thuộc tính hiển thị. Buffer lưu file là văn bản thuần. File vượt 1.048.576 đơn vị UTF-16 vẫn chỉnh sửa và thụt lề được với màu văn bản mặc định.
 
 ---
 
@@ -83,9 +89,12 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 - [ ] Mở, sửa, lưu, reload, revert file trên cả SFTP, S3 và Local hoạt động chính xác.
 - [ ] Find, Find Next/Previous, Replace, Replace All với Case Sensitive & Whole Word trả về kết quả đúng.
 - [ ] Mở nhiều cửa sổ Editor cùng lúc hoạt động độc lập.
+- [ ] JSON, Bash và YAML được tô màu khi mở và sau khi sửa. Màu không thay đổi nội dung, lựa chọn văn bản hoặc lịch sử Undo.
+- [ ] Enter, Tab và Shift+Tab giữ đúng mức thụt lề và hoạt động với Undo.
 
 ---
 
 ## 8. Known Gaps & Technical Debt
 - ~~**P0 — Editor có thể đánh dấu đã lưu các chỉnh sửa phát sinh trong lúc chờ ghi**~~ (Đã xử lý — 2026-11-27: dùng snapshot và kiểm tra buffer khi tự đóng).
 - ~~**P0 — Nguy cơ mất dữ liệu với file non-UTF-8**~~ (Đã xử lý — 2026-11-26: `SFTPSession`, `S3Session`, và `LocalFileRepository` đều throw `AppError.invalidFileEncoding` khi file không phải UTF-8 hợp lệ).
+- **P2 — Highlight theo snapshot và bản vá SwiftPM của grammar YAML:** xem [Technical debt](../technical-debt.md#52-tô-màu-cú-pháp-theo-snapshot).

@@ -160,6 +160,16 @@ macSCP uses Swift Package Manager for dependency management. Required packages:
 
 ### Build Instructions
 
+To build and launch from the terminal, run this command from the repository root.
+
+```bash
+./run-local.sh
+```
+
+The script uses the installed Xcode toolchain via `xcodebuild`, signs the app ad hoc, and launches a fresh instance of `build/macSCP.app`.
+
+To build from the Xcode app, follow these steps.
+
 1. Clone the repository:
    ```bash
    git clone https://github.com/native-macos-apps/macSCP.git
