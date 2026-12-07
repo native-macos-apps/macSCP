@@ -88,6 +88,10 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 - Các lần chạy dùng lại DerivedData của Xcode. Script cố định `PATH` của công cụ build và dùng pipe cho log để đầu vào của các tác vụ build ổn định giữa các phiên terminal. SwiftPM bỏ kiểm tra cập nhật từ xa khi build local.
 - Hai lần build liên tiếp mà mã nguồn, toolchain, cấu hình và dependency không đổi phải dùng lại kết quả biên dịch Swift/C.
 
+### Build trên GitHub Actions
+
+- Workflow unit tests và release dùng các phiên bản dependency đã ghi trong `Package.resolved`. Hai lệnh `xcodebuild test` và `xcodebuild archive` dùng `-skipPackagePluginValidation` để chạy build tool plugin của SwiftTerm trên runner không có hộp thoại phê duyệt.
+
 ---
 
 ## 6. Nguyên tắc Thiết kế & Invariants

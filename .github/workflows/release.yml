@@ -53,6 +53,7 @@ jobs:
       - name: Resolve package dependencies
         run: |
           xcodebuild -resolvePackageDependencies \
+            -onlyUsePackageVersionsFromResolvedFile \
             -project ${{ env.PROJECT }} \
             -scheme ${{ env.SCHEME }} \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages"
@@ -60,6 +61,8 @@ jobs:
       - name: Build and Archive
         run: |
           xcodebuild archive \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -skipPackagePluginValidation \
             -project ${{ env.PROJECT }} \
             -scheme ${{ env.SCHEME }} \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \

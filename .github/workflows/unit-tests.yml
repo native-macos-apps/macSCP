@@ -18,6 +18,8 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild test \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -skipPackagePluginValidation \
             -project macSCP.xcodeproj \
             -scheme macSCP \
             -destination 'platform=macOS' \
