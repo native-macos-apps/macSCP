@@ -60,8 +60,9 @@ This project is indexed by GitNexus as **macSCP** (3073 symbols, 16084 relations
   - Example: `docs/plans/2026110501-batch-upload-refactor.md`
 
 ## Technical Debt Tracking
-- **Mandatory Logging**: Any technical debt, code smell, workaround, or deferred refactoring discovered or introduced during development MUST be recorded in `docs/technical-debt.md` with its file path, line numbers, priority (`P0`/`P1`/`P2`), problem description, and proposed resolution.
-- **No Silent Debt**: NEVER silently ignore, defer, or bury technical debt (e.g., leaving undocumented workarounds, silent error swallowing, or chat-only remarks). If an issue cannot be fixed immediately within the current task scope, it MUST be logged in `docs/technical-debt.md` before finishing the task.
-- **Keep Up to Date**: When a tracked item in `docs/technical-debt.md` is fixed, mark its checklist item as completed (or update its status) in the same change.
+- **Log debt in `docs/technical-debt.md`.** Record any technical debt, code smell, workaround, or deferred refactoring that remains at the end of a task. Search the register first and update the existing item when it covers the same issue.
+- **Assign a permanent ID.** For a new item, use the next sequential `TD-NNN` after the highest assigned number, including resolved items. Use `### TD-NNN` as the Markdown heading and put the title on a separate line below it. Link to the heading with `#td-nnn` in the index, specs, and plans. Keep the ID through title, priority, and status changes.
+- **Record priority and status separately.** Set priority to `P0`, `P1`, or `P2`. Use `Đang mở` for outstanding work, `Đang xử lý` for work underway, `Tạm hoãn` for explicitly deferred work, or `Đã xử lý` once the fix is verified. Include the affected files and line numbers, impact, evidence, and proposed resolution. For deferred work, record the reason or condition for revisiting it.
+- **Keep one index table.** In `Mục lục`, keep one row per item across all statuses. Update the row and the detail together when adding an item or changing its title, priority, or status. When closing an item, record the resolution, verification, and completion date in the same change. If the issue returns, reopen the original ID and preserve its history.
 
 

@@ -16,7 +16,7 @@ related_files:
   - MacSCP/Features/Connections/Components/ConnectionFormSheet.swift
   - MacSCP/Features/Connections/Components/PasswordPromptSheet.swift
 related_debt:
-  - docs/technical-debt.md#31-trùng-lặp-mã-nguồn-dry-violations
+  - docs/technical-debt.md#td-034
 ---
 
 # SPEC-02: Quản lý Kết nối & Thư mục

@@ -10,8 +10,8 @@ related_files:
   - MacSCP/Core/Utilities/WindowManager.swift
   - MacSCP/Core/Errors/AppError.swift
 related_debt:
-  - docs/technical-debt.md#16-rủi-ro-crash-từ-fatalerror--force-unwrap
-  - docs/technical-debt.md#23-lạm-dụng-singleton-phá-vỡ-dependency-injection
+  - docs/technical-debt.md#td-029
+  - docs/technical-debt.md#td-032
 ---
 
 # SPEC-00: Kiến trúc Tổng thể MacSCP

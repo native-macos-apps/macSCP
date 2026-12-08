@@ -15,10 +15,10 @@ related_files:
   - MacSCP/Features/Commander/Components/NativeServersTableView+ContextMenu.swift
   - MacSCP/Features/Commander/Components/ServerTableCellViews.swift
 related_debt:
-  - docs/technical-debt.md#12-race-condition--rò-rỉ-session-ở-commanderviewmodel
-  - docs/technical-debt.md#16-rủi-ro-crash-từ-fatalerror--force-unwrap
-  - docs/technical-debt.md#21-god-objects--các-hàm-quá-dài
-  - docs/technical-debt.md#33-thiếu-nhất-quán--xử-lý-lỗi-mong-manh
+  - docs/technical-debt.md#td-025
+  - docs/technical-debt.md#td-029
+  - docs/technical-debt.md#td-030
+  - docs/technical-debt.md#td-036
 ---
 
 # SPEC-01: Dual-Pane Commander Workspace

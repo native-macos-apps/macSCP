@@ -25,7 +25,7 @@ flowchart LR
    - Chạy impact analysis trước khi sửa symbol; kiểm tra build & unit tests sau khi hoàn tất.
 4. **Đồng bộ ngược tài liệu:**
    - Nếu hành vi tính năng, data model, hoặc acceptance criteria thay đổi: **bắt buộc cập nhật file spec tương ứng** trong `docs/specs/` trong cùng PR/commit.
-   - Nếu phát sinh hoặc xử lý xong nợ kỹ thuật: cập nhật `docs/technical-debt.md` và đồng bộ mục *Known Gaps* của spec liên quan.
+   - Nếu phát sinh hoặc xử lý xong nợ kỹ thuật: cập nhật mục và trạng thái trong `docs/technical-debt.md`, rồi dùng mã `TD-NNN` để liên kết từ *Known Gaps* của spec liên quan.
 
 ---
 

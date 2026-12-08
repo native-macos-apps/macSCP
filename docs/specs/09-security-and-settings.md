@@ -15,8 +15,9 @@ related_files:
   - MacSCP/Services/TransferSettings.swift
   - MacSCP/Data/SFTP/Engine/KnownHostsManager.swift
 related_debt:
-  - docs/technical-debt.md#15-bug-inactivity-lock-ở-applockmanager
-  - docs/technical-debt.md#23-lạm-dụng-singleton-phá-vỡ-dependency-injection
+  - docs/technical-debt.md#td-001
+  - docs/technical-debt.md#td-028
+  - docs/technical-debt.md#td-032
 ---
 
 # SPEC-09: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
@@ -97,5 +98,6 @@ Gồm 4 tab (`SettingsTab`):
 ---
 
 ## 8. Known Gaps & Technical Debt
+- [TD-001](../technical-debt.md#td-001) — Các bản đã cài vẫn dùng feed và khóa Sparkle cũ.
 - ~~**P0 — Bug Inactivity Lock:** `recordActivity()` chỉ được gọi từ `NSApplication.didBecomeActiveNotification`~~ (Đã xử lý — 2026-11-26: gắn `NSEvent.addLocalMonitorForEvents` cho keyboard/mouse/scroll có throttle 5s và dọn dẹp trong `deinit`).
 - ~~**P2 — Khó unit test:** `AppLockManager.init(biometricService:)` đang là `private`~~ (Đã xử lý — 2026-11-26: mở `internal init` và bổ sung unit tests).

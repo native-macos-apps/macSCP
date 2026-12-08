@@ -23,10 +23,10 @@ related_files:
   - MacSCP/Services/NavigationService.swift
   - MacSCP/Services/FileTypeService.swift
 related_debt:
-  - docs/technical-debt.md#21-god-objects--các-hàm-quá-dài
-  - docs/technical-debt.md#22-leaky-abstraction-theo-loại-kết-nối
-  - docs/technical-debt.md#24-rò-rỉ-bộ-nhớ--file-tạm-trong-quick-look
-  - docs/technical-debt.md#32-dead-code--api-gây-hiểu-nhầm
+  - docs/technical-debt.md#td-030
+  - docs/technical-debt.md#td-031
+  - docs/technical-debt.md#td-033
+  - docs/technical-debt.md#td-035
 ---
 
 # SPEC-05: File Browser, Local Access, Quick Look & File Info

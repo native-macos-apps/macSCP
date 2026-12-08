@@ -18,10 +18,10 @@ related_files:
   - MacSCP/Domain/RepositoryProtocols/SSHKeyRepositoryProtocol.swift
   - MacSCP/Data/Repositories/FileRepository.swift
 related_debt:
-  - docs/technical-debt.md#13-lạm-dụng-unchecked-sendable--data-races-29-vị-trí
-  - docs/technical-debt.md#14-mất-dữ-liệu-âm-thầm-khi-đọc-file-non-utf-8
-  - docs/technical-debt.md#31-trùng-lặp-mã-nguồn-dry-violations
-  - docs/technical-debt.md#32-dead-code--api-gây-hiểu-nhầm
+  - docs/technical-debt.md#td-026
+  - docs/technical-debt.md#td-027
+  - docs/technical-debt.md#td-034
+  - docs/technical-debt.md#td-035
 ---
 
 # SPEC-03: Native SFTP Engine & Bảo mật SSH

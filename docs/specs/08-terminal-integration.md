@@ -96,4 +96,4 @@ Thiết kế này loại bỏ hoàn toàn phụ thuộc `Terminal.app` / `NSAppl
 ---
 
 ## 8. Known Gaps & Technical Debt
-- Hiện chưa có khoản nợ kỹ thuật mở nào (đã xử lý xong `docs/technical-debt.md#1.1` và lỗi nuốt kết quả trong `#3.3`).
+- Hiện chưa có khoản nợ kỹ thuật mở nào. Các mục [TD-024](../technical-debt.md#td-024) và [TD-036](../technical-debt.md#td-036) đã xử lý.

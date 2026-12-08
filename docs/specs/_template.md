@@ -5,7 +5,7 @@ status: draft # draft | active | deprecated
 last_updated: YYYY-MM-DD
 related_files:
   - MacSCP/...
-related_debt: [] # Tham chiếu mục trong docs/technical-debt.md (vd: TD-1.1)
+related_debt: [] # Dùng liên kết theo mã cố định, ví dụ docs/technical-debt.md#td-001
 ---
 
 # SPEC-XX: <Tên tính năng>

@@ -14,9 +14,9 @@ related_files:
   - MacSCP/Domain/Models/TransferProgress.swift
   - MacSCP/Domain/Models/BatchTransferProgress.swift
 related_debt:
-  - docs/technical-debt.md#13-lạm-dụng-unchecked-sendable--data-races-29-vị-trí
-  - docs/technical-debt.md#31-trùng-lặp-mã-nguồn-dry-violations
-  - docs/technical-debt.md#33-thiếu-nhất-quán--xử-lý-lỗi-mong-manh
+  - docs/technical-debt.md#td-026
+  - docs/technical-debt.md#td-034
+  - docs/technical-debt.md#td-036
 ---
 
 # SPEC-06: Transfer Engine & Batch Transfer Coordinator
@@ -97,7 +97,7 @@ related_debt:
 - ~~**P1 — Scanner có thể bỏ mục khi buffer đầy hoặc khi liệt kê nguồn lỗi**~~ (Đã xử lý — 2026-11-27: trả manifest đầy đủ hoặc lỗi có đường dẫn).
 - ~~**P1 — Scanner local có thể làm phẳng cây thư mục**~~ (Đã xử lý — 2026-11-27: tính theo thành phần đường dẫn đã chuẩn hóa).
 - ~~**P2 — Scanner local duyệt `DirectoryEnumerator` từ ngữ cảnh async**~~ (Đã xử lý — 2026-11-27: vòng duyệt đồng bộ trên tác vụ nền).
-- Chi tiết và đề xuất xử lý nằm trong [báo cáo nợ kỹ thuật](../technical-debt.md#các-khoản-nợ-mở-ngày-2026-11-27).
+- Chi tiết và đề xuất xử lý nằm trong [báo cáo nợ kỹ thuật](../technical-debt.md#review-2026-11-27).
 - ~~**P0 — `CancellationBox` data race**~~ (Đã xử lý — 2026-11-26: thay bằng `OSAllocatedUnfairLock` lưu `CancellationState`).
 - ~~**P1 — Trùng lặp Batch state & thiếu sequence guard**~~ (Đã xử lý — 2026-11-26: gom vào `FileTransferManager` với `lastAppliedSnapshotSequence` guard cho cả `FileBrowserViewModel` và `CommanderViewModel`).
 - ~~**P1 — Hardcode `transferType: .upload`**~~ (Đã xử lý — 2026-11-26: truyền tham số `transferType` qua `BatchTransferCoordinator.executeBatch`).
