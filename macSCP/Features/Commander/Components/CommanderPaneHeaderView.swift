@@ -60,6 +60,7 @@ struct CommanderPaneHeaderView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Switch to Local Mac")
             .help("Switch to Local Mac")
 
         case .local:
@@ -126,6 +127,8 @@ struct CommanderPaneHeaderView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("New Folder")
+                .accessibilityIdentifier("new-folder-\(pane.position.rawValue)")
                 .help("New Folder")
 
                 // Hidden files toggle

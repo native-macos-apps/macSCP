@@ -53,6 +53,9 @@ struct MacSCPApp: App {
         }
         .modelContainer(container.modelContainer)
         .defaultSize(WindowSize.fileBrowser)
+        .commands {
+            appCommands
+        }
 
         // File Editor Window
         WindowGroup(id: WindowID.fileEditor, for: String.self) { $windowId in
@@ -100,13 +103,7 @@ struct MacSCPApp: App {
         }
 
         NewItemCommands()
-
-        CommandGroup(after: .toolbar) {
-            Button("Refresh") {
-                // Handled by active window
-            }
-            .keyboardShortcut("r", modifiers: .command)
-        }
+        RefreshCommands()
 
         CommandGroup(replacing: .help) {
             Button("Report a Bug…") {
@@ -120,6 +117,7 @@ struct MacSCPApp: App {
 
 private struct NewItemCommands: Commands {
     @FocusedValue(\.openNewConnection) private var openNewConnection
+    @FocusedValue(\.openNewFolder) private var openNewFolder
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -130,9 +128,24 @@ private struct NewItemCommands: Commands {
             .disabled(openNewConnection == nil)
 
             Button("New Folder") {
-                // Handled by main window
+                if !AppLockManager.shared.isLocked { openNewFolder?() }
             }
             .keyboardShortcut("n", modifiers: [.command, .shift])
+            .disabled(openNewFolder == nil || AppLockManager.shared.isLocked)
+        }
+    }
+}
+
+private struct RefreshCommands: Commands {
+    @FocusedValue(\.refreshBrowser) private var refreshBrowser
+
+    var body: some Commands {
+        CommandGroup(after: .toolbar) {
+            Button("Refresh") {
+                if !AppLockManager.shared.isLocked { refreshBrowser?() }
+            }
+            .keyboardShortcut("r", modifiers: .command)
+            .disabled(refreshBrowser == nil || AppLockManager.shared.isLocked)
         }
     }
 }

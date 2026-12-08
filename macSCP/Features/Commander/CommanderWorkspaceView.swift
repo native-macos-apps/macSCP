@@ -9,6 +9,8 @@ import SwiftUI
 
 extension FocusedValues {
     @Entry var openNewConnection: (@MainActor () -> Void)?
+    @Entry var openNewFolder: (@MainActor () -> Void)?
+    @Entry var refreshBrowser: (@MainActor () -> Void)?
 }
 
 struct CommanderWorkspaceView: View {
@@ -29,6 +31,9 @@ struct CommanderWorkspaceView: View {
     var body: some View {
         let openNewConnection: @MainActor () -> Void = {
             viewModel.connectionListViewModel.isShowingNewConnectionSheet = true
+        }
+        let openNewFolder: @MainActor () -> Void = {
+            viewModel.connectionListViewModel.isShowingNewFolderSheet = true
         }
 
         VStack(spacing: 0) {
@@ -55,6 +60,8 @@ struct CommanderWorkspaceView: View {
             }
         }
         .focusedSceneValue(\.openNewConnection, openNewConnection)
+        .focusedSceneValue(\.openNewFolder, openNewFolder)
+        .focusedSceneValue(\.refreshBrowser, viewModel.refreshActivePane)
         .frame(minWidth: WindowSize.minCommander.width, minHeight: WindowSize.minCommander.height)
         .toolbar {
             // View Mode Toggle (Dual-Pane vs Single-Pane)
@@ -94,9 +101,7 @@ struct CommanderWorkspaceView: View {
                 .help("Add New Connection")
 
                 // New Folder
-                Button {
-                    viewModel.connectionListViewModel.isShowingNewFolderSheet = true
-                } label: {
+                Button(action: openNewFolder) {
                     Label("New Folder", systemImage: "folder.badge.plus")
                 }
                 .help("Add New Folder")

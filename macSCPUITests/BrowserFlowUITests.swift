@@ -90,15 +90,52 @@ final class BrowserFlowUITests: XCTestCase {
         XCTAssertTrue(sheet.staticTexts["New Connection"].exists)
     }
 
-    func testCommandRRefreshes() {
-        // Verify app is ready
-        XCTAssertTrue(waitForAppReady(), "App should be ready")
+    func testCommandShiftNOpensNewFolder() {
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 5))
+        let prompt = app.staticTexts["Enter a name for the new folder."]
+        XCTAssertFalse(prompt.exists)
 
-        // When
+        app.typeKey("n", modifierFlags: [.command, .shift])
+
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Create"].exists)
+        app.buttons["Cancel"].click()
+    }
+
+    func testCommandRRefreshes() {
+        let window = app.windows.firstMatch
+        let switchToLocal = window.buttons["Switch to Local Mac"]
+        XCTAssertTrue(switchToLocal.waitForExistence(timeout: 5))
+        switchToLocal.click()
+
+        let emptyFolders = window.staticTexts.matching(identifier: "Empty Folder")
+        let bothPanesLoaded = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in emptyFolders.count == 2 }, object: nil
+        )
+        wait(for: [bothPanesLoaded], timeout: 5)
+
+        // Both panes use the same temporary directory. Creating a folder refreshes only the left pane.
+        window.buttons["new-folder-left"].click()
+        let sheet = window.sheets.firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        let folderName = "Refresh Fixture"
+        sheet.textFields.firstMatch.typeText(folderName)
+        sheet.buttons["Create"].click()
+
+        let folderRows = window.staticTexts.matching(identifier: folderName)
+        XCTAssertTrue(folderRows.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(folderRows.count, 1)
+        XCTAssertEqual(emptyFolders.count, 1)
+        emptyFolders.firstMatch.click()
+
         app.typeKey("r", modifierFlags: .command)
 
-        // Then - app should handle the refresh command without crashing
-        XCTAssertTrue(app.state == .runningForeground, "App should still be running")
+        let rightPaneRefreshed = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in folderRows.count == 2 }, object: nil
+        )
+        wait(for: [rightPaneRefreshed], timeout: 5)
+        XCTAssertEqual(emptyFolders.count, 0)
     }
 
     // MARK: - Accessibility Tests

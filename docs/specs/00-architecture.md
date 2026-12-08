@@ -12,6 +12,7 @@ related_files:
 related_debt:
   - docs/technical-debt.md#td-003
   - docs/technical-debt.md#td-005
+  - docs/technical-debt.md#td-006
   - docs/technical-debt.md#td-029
   - docs/technical-debt.md#td-032
 ---
@@ -100,7 +101,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 ---
 
 ## 6. Nguyên tắc Thiết kế & Invariants
-1. **100% Local & Private:** Không gửi telemetry ra máy chủ ngoài (`AnalyticsService` chỉ ghi local debug log).
+1. **100% Local & Private:** `AnalyticsService` chỉ ghi log debug cục bộ. Số lượt mở app, ngày mở đầu tiên, tổng kết nối đã tạo và tổng tệp đã truyền được lưu trong một bản ghi UserDefaults. Lần đầu dùng định dạng mới, service đọc các giá trị từ khóa cũ và ghi bản ghi khi cập nhật số liệu.
 2. **Sandbox-Safe:** Ứng dụng chạy trong macOS App Sandbox; truy cập local filesystem phải qua `LocalBookmarkService` (Security-Scoped Bookmarks) và SSH key dùng Keychain-backed `SSHKeyStorageService` (không phụ thuộc đường dẫn `~/.ssh/` legacy).
 3. **Protocol Abstraction:** Tầng Browser và Transfer tương tác với SFTP, S3 và Local thông qua `FileRepositoryProtocol` (hỗ trợ cả file transfer và `FileStreamReader`/`writeStream`).
 4. **Concurrency Safety:** Toàn bộ ViewModel chạy trên `@MainActor` với `@Observable`; các session mạng (`SFTPSession`, `S3Session`) tách biệt xử lý I/O nền bằng `actor` / `async-await`.
@@ -111,5 +112,6 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 - ~~**P2 — CI chưa chạy unit tests trên pull request**~~ (Đã xử lý — 2026-11-27: workflow `unit-tests.yml` chạy `macSCPTests` trên pull request và push vào `main`).
 - [TD-003](../technical-debt.md#td-003) — Build local dùng một lượt `xcodebuild` để tạo và định vị app bundle.
 - [TD-005](../technical-debt.md#td-005) — Đã chuyển app, unit test và UI test sang Swift 6 language mode.
+- [TD-006](../technical-debt.md#td-006) — Thống kê cục bộ dùng chung một bản ghi UserDefaults.
 - ~~`DataStore.swift:38` đang dùng `fatalError` khi khởi tạo `ModelContainer` thất bại; `DataStore.preview` chưa dùng `isStoredInMemoryOnly: true`~~ (Đã xử lý — 2026-11-26: bổ sung in-memory fallback + cảnh báo người dùng tại `CommanderWorkspaceView` và `DataStore(inMemoryOnly: true)` cho preview).
 - ~~Nhiều ViewModel/Service còn gọi trực tiếp `.shared` thay vì nhận qua `DependencyContainer`~~ (Đã xử lý — 2026-11-26: mở rộng `DependencyContainer` và inject vào `FileBrowserViewModel`, `CommanderViewModel`, `SettingsView`).

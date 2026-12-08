@@ -6,105 +6,79 @@
 //
 
 import Foundation
+import os
 
 enum AnalyticsService {
-    // MARK: - Storage Keys
+    nonisolated struct Statistics: Equatable, Sendable {
+        private static let storageKey = "com.macSCP.analyticsStatistics"
 
-    nonisolated private enum StorageKey {
-        static let anonymousUserId = "com.macSCP.anonymousUserId"
-        static let sessionCount = "com.macSCP.sessionCount"
-        static let firstLaunchDate = "com.macSCP.firstLaunchDate"
-        static let totalConnectionsCreated = "com.macSCP.totalConnectionsCreated"
-        static let totalFilesTransferred = "com.macSCP.totalFilesTransferred"
-    }
+        var sessionCount: Int
+        var firstLaunchDate: Date?
+        var totalConnectionsCreated: Int
+        var totalFilesTransferred: Int
 
-    // MARK: - Anonymous User ID
+        init(defaults: UserDefaults) {
+            let saved = defaults.dictionary(forKey: Self.storageKey)
+            func value(for key: String) -> Any? {
+                if let saved { return saved[key] }
+                return defaults.object(forKey: "com.macSCP.\(key)")
+            }
 
-    /// Returns a stable anonymous user ID, creating one if it doesn't exist.
-    /// This ID is persistent, unique per installation, and not personally identifiable.
-    static var anonymousUserId: String {
-        if let existingId = UserDefaults.standard.string(forKey: StorageKey.anonymousUserId) {
-            return existingId
+            sessionCount = value(for: "sessionCount") as? Int ?? 0
+            firstLaunchDate = value(for: "firstLaunchDate") as? Date
+            totalConnectionsCreated = value(for: "totalConnectionsCreated") as? Int ?? 0
+            totalFilesTransferred = value(for: "totalFilesTransferred") as? Int ?? 0
         }
-        let newId = UUID().uuidString
-        UserDefaults.standard.set(newId, forKey: StorageKey.anonymousUserId)
-        return newId
-    }
 
-    // MARK: - Session Tracking
-
-    private(set) static var sessionCount: Int {
-        get { UserDefaults.standard.integer(forKey: StorageKey.sessionCount) }
-        set { UserDefaults.standard.set(newValue, forKey: StorageKey.sessionCount) }
-    }
-
-    private static var firstLaunchDate: Date {
-        if let date = UserDefaults.standard.object(forKey: StorageKey.firstLaunchDate) as? Date {
-            return date
-        }
-        let now = Date()
-        UserDefaults.standard.set(now, forKey: StorageKey.firstLaunchDate)
-        return now
-    }
-
-    /// Days since first app launch
-    private static var daysSinceFirstLaunch: Int {
-        Calendar.current.dateComponents([.day], from: firstLaunchDate, to: Date()).day ?? 0
-    }
-
-    // MARK: - Cumulative Stats
-
-    nonisolated private static let statsLock = NSLock()
-
-    nonisolated private(set) static var totalConnectionsCreated: Int {
-        get {
-            statsLock.lock()
-            defer { statsLock.unlock() }
-            return UserDefaults.standard.integer(forKey: StorageKey.totalConnectionsCreated)
-        }
-        set {
-            statsLock.lock()
-            defer { statsLock.unlock() }
-            UserDefaults.standard.set(newValue, forKey: StorageKey.totalConnectionsCreated)
+        func save(to defaults: UserDefaults) {
+            var saved: [String: Any] = [
+                "sessionCount": sessionCount,
+                "totalConnectionsCreated": totalConnectionsCreated,
+                "totalFilesTransferred": totalFilesTransferred
+            ]
+            saved["firstLaunchDate"] = firstLaunchDate
+            defaults.set(saved, forKey: Self.storageKey)
         }
     }
 
-    nonisolated private(set) static var totalFilesTransferred: Int {
-        get {
-            statsLock.lock()
-            defer { statsLock.unlock() }
-            return UserDefaults.standard.integer(forKey: StorageKey.totalFilesTransferred)
+    nonisolated private static let statistics = OSAllocatedUnfairLock(initialState: Statistics(defaults: .standard))
+
+    nonisolated private static func updateStatistics(_ update: @Sendable (inout Statistics) -> Void) -> Statistics {
+        statistics.withLock { stats in
+            update(&stats)
+            stats.save(to: .standard)
+            return stats
         }
-        set {
-            statsLock.lock()
-            defer { statsLock.unlock() }
-            UserDefaults.standard.set(newValue, forKey: StorageKey.totalFilesTransferred)
-        }
+    }
+
+    nonisolated static var totalFilesTransferred: Int {
+        statistics.withLock { $0.totalFilesTransferred }
     }
 
     /// Atomically increments the transferred file count and returns the updated total.
     @discardableResult
     nonisolated static func incrementFilesTransferred(by count: Int = 1) -> Int {
         guard count > 0 else { return totalFilesTransferred }
-        statsLock.lock()
-        defer { statsLock.unlock() }
-        let current = UserDefaults.standard.integer(forKey: StorageKey.totalFilesTransferred)
-        let updated = current + count
-        UserDefaults.standard.set(updated, forKey: StorageKey.totalFilesTransferred)
-        return updated
+        return updateStatistics { $0.totalFilesTransferred += count }.totalFilesTransferred
     }
 
     // MARK: - Configuration
 
     static func initialize() {
-        // Increment session count
-        sessionCount += 1
+        let now = Date()
+        let stats = updateStatistics {
+            $0.sessionCount += 1
+            $0.firstLaunchDate = $0.firstLaunchDate ?? now
+        }
+        let daysSinceFirstLaunch = Calendar.current.dateComponents(
+            [.day], from: stats.firstLaunchDate ?? now, to: now
+        ).day ?? 0
 
         // Track app launch with context
         track(.appLaunched, with: [
-            "session_number": "\(sessionCount)",
+            "session_number": "\(stats.sessionCount)",
             "days_since_install": "\(daysSinceFirstLaunch)",
-            "is_first_launch": sessionCount == 1 ? "true" : "false"
+            "is_first_launch": stats.sessionCount == 1 ? "true" : "false"
         ])
     }
 
@@ -121,10 +95,7 @@ enum AnalyticsService {
     // MARK: - Connection Tracking
 
     static func trackConnectionCreated(protocol: ConnectionProtocol) {
-        statsLock.lock()
-        let current = UserDefaults.standard.integer(forKey: StorageKey.totalConnectionsCreated) + 1
-        UserDefaults.standard.set(current, forKey: StorageKey.totalConnectionsCreated)
-        statsLock.unlock()
+        let current = updateStatistics { $0.totalConnectionsCreated += 1 }.totalConnectionsCreated
 
         track(.connectionCreated, with: [
             "protocol": `protocol`.rawValue,

@@ -10,6 +10,29 @@ import XCTest
 
 final class AnalyticsServiceTests: XCTestCase {
 
+    func testLegacyStatisticsRoundTripThroughConsolidatedRecord() throws {
+        let suiteName = "AnalyticsServiceTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let firstLaunch = Date(timeIntervalSince1970: 1_700_000_000)
+        defaults.set(firstLaunch, forKey: "com.macSCP.firstLaunchDate")
+        defaults.set(12, forKey: "com.macSCP.sessionCount")
+        defaults.set(3, forKey: "com.macSCP.totalConnectionsCreated")
+        defaults.set(27, forKey: "com.macSCP.totalFilesTransferred")
+
+        var stats = AnalyticsService.Statistics(defaults: defaults)
+        XCTAssertEqual(stats.firstLaunchDate, firstLaunch)
+        XCTAssertEqual(stats.sessionCount, 12)
+        XCTAssertEqual(stats.totalConnectionsCreated, 3)
+        XCTAssertEqual(stats.totalFilesTransferred, 27)
+
+        stats.totalFilesTransferred += 4
+        stats.save(to: defaults)
+
+        XCTAssertEqual(AnalyticsService.Statistics(defaults: defaults), stats)
+    }
+
     func testConcurrentAnalyticsTracking_ThreadSafeNoRace() async {
         let initialCount = AnalyticsService.totalFilesTransferred
         let taskCount = 50

@@ -27,6 +27,7 @@ related_debt:
   - docs/technical-debt.md#td-031
   - docs/technical-debt.md#td-033
   - docs/technical-debt.md#td-035
+  - docs/technical-debt.md#td-042
 ---
 
 # SPEC-05: File Browser, Local Access, Quick Look & File Info
@@ -43,6 +44,7 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 - File có phần mở rộng chưa đăng ký hoặc không có phần mở rộng dùng icon hệ thống chung.
 - **Sắp xếp & Lọc:** Thư mục luôn đứng trước file (`RemoteFile.sortedFiles`); sắp xếp theo `Name`, `Size`, `Date Modified`, `Type` (tăng/giảm dần); bật/tắt hiển thị file ẩn (`showHiddenFiles`).
 - **Lịch sử & Breadcrumb:** Hỗ trợ Back / Forward (`NavigationService`), Up (`canGoUp`), Refresh (`Cmd+R`), và thanh `BreadcrumbView` (`pathComponents`) nhảy nhanh về bất kỳ thư mục cha nào.
+- Khi cửa sổ Browser độc lập đang hoạt động, `Cmd+R` tải lại thư mục trong cửa sổ đó. Lệnh chỉ khả dụng khi phiên trình duyệt đã được khởi tạo và ứng dụng đã mở khóa.
 
 ### Flow 2: Thao tác File (CRUD & Clipboard)
 - Tạo thư mục mới, tạo file rỗng, đổi tên, xóa (kèm hộp thoại xác nhận `isShowingDeleteConfirmation`).

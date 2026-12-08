@@ -34,6 +34,9 @@ struct FileBrowserWindow: View {
             } else if let viewModel = viewModel {
                 FileBrowserView(viewModel: viewModel)
                     .navigationTitle(viewModel.connection.name)
+                    .focusedSceneValue(\.refreshBrowser) {
+                        Task { await viewModel.refresh() }
+                    }
             } else {
                 LoadingView(message: "Initializing...")
                     .task {

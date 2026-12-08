@@ -11,7 +11,7 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 | [TD-003](#td-003) | Build local khởi tạo Xcode hai lần cho mỗi lượt | P2 | Đã xử lý · 2026-12-08 |
 | [TD-004](#td-004) | Khôi phục sau khi app dừng giữa hai lần ghi | P2 | Đang mở |
 | [TD-005](#td-005) | Swift 6 cho toàn bộ target | P2 | Đã xử lý · 2026-12-08 |
-| [TD-006](#td-006) | Đơn giản hóa AnalyticsService | P2 | Đang mở |
+| [TD-006](#td-006) | Đơn giản hóa AnalyticsService | P2 | Đã xử lý · 2026-12-08 |
 | [TD-007](#td-007) | Danh sách file cấp cao nhất trong snapshot cuối | P2 | Đang mở |
 | [TD-008](#td-008) | Thêm mock ở lớp AWS SDK cho S3Session | P2 | Tạm hoãn |
 | [TD-009](#td-009) | Tô màu cú pháp theo snapshot toàn bộ file | P2 | Đang mở |
@@ -47,7 +47,7 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 | [TD-039](#td-039) | Fallback icon dùng API AppKit đã deprecated | P2 | Đã xử lý · 2026-12-08 |
 | [TD-040](#td-040) | Hai test Browser chưa xác nhận hành vi cần kiểm tra | P2 | Đã xử lý · 2026-12-08 |
 | [TD-041](#td-041) | Unit test phụ thuộc quyền truy cập thư mục home | P2 | Đã xử lý · 2026-12-08 |
-| [TD-042](#td-042) | Phím tắt New Folder và Refresh chưa gọi hành động | P2 | Đang mở |
+| [TD-042](#td-042) | Phím tắt New Folder và Refresh chưa gọi hành động | P2 | Đã xử lý · 2026-12-08 |
 
 ## Chi tiết từng khoản
 
@@ -101,9 +101,11 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 
 **Đơn giản hóa AnalyticsService**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
 
-AnalyticsService chỉ ghi debug log cục bộ nhưng duy trì nhiều khóa UserDefaults và khóa NSLock. Đơn giản hóa cách lưu thống kê khi có thay đổi liên quan, đồng thời giữ các thống kê local mà app đang dùng. [AnalyticsService.swift](../macSCP/Services/AnalyticsService.swift#L26-L81)
+- **Vấn đề.** Các thống kê ghi log debug cục bộ được lưu qua nhiều khóa UserDefaults và cập nhật bằng các đoạn `NSLock` riêng.
+- **Đã xử lý.** Gom số lượt mở app, ngày mở đầu tiên, tổng kết nối đã tạo và tổng tệp đã truyền vào một bản ghi UserDefaults. Lần đầu đọc dữ liệu từ khóa cũ. Cập nhật và ghi bản ghi dưới cùng một khóa để các luồng truyền đồng thời giữ đúng tổng. Bỏ mã tạo ID ẩn danh không có nơi gọi. [AnalyticsService.swift](../macSCP/Services/AnalyticsService.swift#L11)
+- **Xác minh.** 198 unit test đạt, gồm bài kiểm tra đọc và ghi lại dữ liệu cũ, đếm theo lô và 500 lượt tăng bộ đếm đồng thời. [AnalyticsServiceTests.swift](../macSCPTests/Services/AnalyticsServiceTests.swift#L11)
 
 ### TD-007
 
@@ -443,9 +445,11 @@ Các phần còn tồn đọng được theo dõi tại [TD-006](#td-006) và [T
 
 **Phím tắt New Folder và Refresh chưa gọi hành động**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
 
-Menu khai báo `Cmd+Shift+N` và `Cmd+R` với handler rỗng. UI test Refresh hiện chỉ kiểm tra app vẫn ở foreground. Nối New Folder với sheet của Commander đang hoạt động, chuyển Refresh đến pane hoặc cửa sổ đang hoạt động, rồi kiểm tra kết quả của cả hai phím tắt bằng UI test. [Menu Refresh](../macSCP/App/MacSCPApp.swift#L104-L109) · [Menu New Folder](../macSCP/App/MacSCPApp.swift#L132-L135) · [BrowserFlowUITests.swift](../macSCPUITests/BrowserFlowUITests.swift#L93-L102)
+- **Vấn đề.** Menu đăng ký `Cmd+Shift+N` và `Cmd+R` với handler rỗng. UI test Refresh chỉ kiểm tra app vẫn ở foreground.
+- **Đã xử lý.** `Cmd+Shift+N` mở hộp thoại tạo thư mục nhóm kết nối của Commander. `Cmd+R` gọi Refresh cho pane Commander đang hoạt động hoặc cửa sổ Browser độc lập đang hoạt động. [Menu](../macSCP/App/MacSCPApp.swift#L118) · [Commander](../macSCP/Features/Commander/CommanderWorkspaceView.swift#L62) · [Browser](../macSCP/Features/Browser/FileBrowserWindow.swift#L35)
+- **Xác minh.** Ba UI test đạt. `Cmd+Shift+N` mở đúng hộp thoại, `Cmd+R` làm thư mục mới xuất hiện ở pane Commander đang hoạt động và `Cmd+N` vẫn mở New Connection. [BrowserFlowUITests.swift](../macSCPUITests/BrowserFlowUITests.swift#L77)
 
 ## Lịch sử kiểm chứng
 
