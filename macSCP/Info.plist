@@ -7,7 +7,7 @@
 	<key>SUFeedURL</key>
 	<string>https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>fkQ0x2i5js+9C0o32jJlZOUhNV3zCAC74nKKSUu1cUI=</string>
+	<string>wUihYbWUtlZuDuCRp68GvXo5P0ClGNOvGaCnTIu5ZwM=</string>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 	<key>UTExportedTypeDeclarations</key>
