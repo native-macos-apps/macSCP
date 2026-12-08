@@ -1,9 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <title>macSCP Updates</title>
         <link>https://github.com/native-macos-apps/macSCP/releases</link>
         <description>Most recent changes with links to updates.</description>
         <language>en</language>
+        <item>
+            <title>Version 0.2.2</title>
+            <link>https://github.com/native-macos-apps/macSCP/releases/tag/v0.2.2</link>
+            <pubDate>Tue, 08 Dec 2026 03:46:57 GMT</pubDate>
+            <sparkle:version>202612080329</sparkle:version>
+            <sparkle:shortVersionString>0.2.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/native-macos-apps/macSCP/releases/download/v0.2.2/macSCP-0.2.2.dmg" type="application/octet-stream" length="18789493" sparkle:edSignature="ixToQVa3XcZZmKIh8CJ43E3zt3lNJ74QXwAUp8Ze25GPseGJiSUXvLw0gK/YKCjCkIzwDvZnOuyoTZd49ewmDA==" />
+        </item>
     </channel>
 </rss>
