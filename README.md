@@ -32,7 +32,7 @@
 
 ## Overview
 
-macSCP is a modern, native macOS application built with SwiftUI that provides seamless file management for SFTP servers, Amazon S3 storage, and integrated SSH terminal access. With its intuitive interface and powerful features, macSCP makes managing remote servers and cloud storage as easy as working with local files.
+macSCP is a native macOS app built with SwiftUI for managing files on SFTP servers and Amazon S3, with a built-in SSH terminal for interactive server access.
 
 ## How macSCP Compares
 
@@ -41,7 +41,6 @@ macSCP is a modern, native macOS application built with SwiftUI that provides se
 | Native SwiftUI | Yes | No (Java) | Yes (AppKit) | No (wxWidgets) |
 | SFTP | Yes | Yes | Yes | Yes |
 | S3 / S3-compatible | Yes | Yes | Yes | Pro only |
-| Native Terminal integration | Yes | No | No | No |
 | Built-in file editor | Yes | Yes | Yes | No |
 | macOS Keychain | Yes | Yes | Yes | No |
 | Free & open source | Yes | Yes (GPL) | No ($45) | Yes (GPL) |
@@ -106,11 +105,10 @@ macSCP is a modern, native macOS application built with SwiftUI that provides se
 - **Batch Operations**: Upload or download multiple files at once
 - **Error Handling**: Clear error messages and recovery options
 
-### 💻 **Native Terminal Integration**
-- **Native macOS Terminal Launch**: Open terminal sessions directly in the native macOS Terminal application with one click.
-- **Automatic SSH Configuration**: Seamlessly passes host, port, username, and SSH private keys to Terminal automatically.
-- **Robust Error Handling**: Real-time error checks for automation authorization and terminal launching.
-- **Quick Access**: Launch terminal from the connection list or the file browser toolbar.
+### 💻 **Built-in SSH Terminal**
+- Open an interactive SSH shell in a dedicated macSCP window powered by SwiftTerm and `swift-nio-ssh`.
+- Open the terminal from the connection list or the file browser toolbar. From the file browser, the shell can start in the current remote directory.
+- Authenticate with the connection profile's password or imported SSH key.
 
 ### 🛠️ **Developer-Friendly**
 - **SwiftData Persistence**: Modern data persistence using SwiftData
@@ -225,6 +223,7 @@ macSCP is built with modern Swift and SwiftUI patterns:
 - **Models**: `Connection`, `ConnectionFolder`, `RemoteFile`, `S3Credentials`
 - **Sessions**:
   - `SFTPSession` - SFTP protocol operations
+  - `SSHTerminalSession` - Interactive SSH shell sessions
   - `S3Session` - AWS S3 protocol operations
 - **Repositories**:
   - `FileRepository` - SFTP file operations
@@ -234,8 +233,6 @@ macSCP is built with modern Swift and SwiftUI patterns:
   - `KeychainService` - Secure credential storage
   - `ClipboardService` - Clipboard operations
   - `WindowManager` - Window management
-- **Utilities**:
-  - `TerminalLauncher` - AppleScript utility to launch native macOS Terminal with SSH configuration
 - **Views**: Modular SwiftUI views for each feature
 
 ## Contributing
@@ -261,8 +258,8 @@ Contributions are welcome! Here's how you can help:
 macSCP takes security seriously:
 
 - Passwords and AWS credentials are stored securely in macOS Keychain
-- SSH keys are never copied or stored
-- All SFTP connections use SSH protocol encryption
+- Imported SSH private keys are stored in macOS Keychain. The built-in terminal signs in memory without creating temporary key files or passing the private key to an external terminal.
+- SFTP and built-in terminal sessions use SSH encryption and verify server host keys.
 - All S3 connections use HTTPS encryption
 - Zero telemetry or external tracking - 100% offline & private
 - All code is open source for transparency
@@ -272,7 +269,7 @@ macSCP takes security seriously:
 
 Future features under consideration:
 
-- [x] Native Terminal integration
+- [x] Built-in SSH terminal
 - [ ] File synchronization
 - [ ] Bookmarks and favorites
 - [x] Split-pane view
