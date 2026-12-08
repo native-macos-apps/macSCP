@@ -14,12 +14,6 @@ related_files:
   - MacSCP/Features/Commander/Components/NativeServersTableView.swift
   - MacSCP/Features/Commander/Components/NativeServersTableView+ContextMenu.swift
   - MacSCP/Features/Commander/Components/ServerTableCellViews.swift
-related_debt:
-  - docs/technical-debt.md#td-025
-  - docs/technical-debt.md#td-029
-  - docs/technical-debt.md#td-030
-  - docs/technical-debt.md#td-036
-  - docs/technical-debt.md#td-042
 ---
 
 # SPEC-01: Dual-Pane Commander Workspace
@@ -99,7 +93,5 @@ Không gian làm việc chính của MacSCP thiết kế theo mô hình **Dual-P
 ---
 
 ## 8. Known Gaps & Technical Debt
-- ~~**P0/P1 — Độ toàn vẹn của cross-pane transfer**~~ (Đã xử lý — 2026-11-27: chuẩn bị bản thay thế ở đích local và hoàn tất quét nguồn trước khi bắt đầu truyền). Xem [SPEC-06](06-transfer-engine.md).
-- ~~**P0 — Race condition & rò rỉ session:** `switchToLocal`, `switchToServers`, `completeConnect` trong `CommanderViewModel.swift`~~ (Đã xử lý — 2026-11-26).
-- ~~**P0 — `fatalError()` ở `NativeServersTableView.swift:197`**~~ (Đã xử lý — 2026-11-26).
-- ~~**P1 — Trùng lặp batch transfer state với `FileBrowserViewModel`**~~ (Đã xử lý — 2026-11-26: dùng chung `FileTransferManager` với `lastAppliedSnapshotSequence` guard và `transferType` chính xác).
+
+Chưa ghi nhận khoản nợ kỹ thuật còn mở trong đặc tả này.

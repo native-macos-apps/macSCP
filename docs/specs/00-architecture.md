@@ -10,11 +10,7 @@ related_files:
   - MacSCP/Core/Utilities/WindowManager.swift
   - MacSCP/Core/Errors/AppError.swift
 related_debt:
-  - docs/technical-debt.md#td-003
-  - docs/technical-debt.md#td-005
-  - docs/technical-debt.md#td-006
-  - docs/technical-debt.md#td-029
-  - docs/technical-debt.md#td-032
+  - docs/technical-debt.md#td-002
 ---
 
 # SPEC-00: Kiến trúc Tổng thể MacSCP
@@ -109,9 +105,5 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 ---
 
 ## 7. Known Gaps & Technical Debt
-- ~~**P2 — CI chưa chạy unit tests trên pull request**~~ (Đã xử lý — 2026-11-27: workflow `unit-tests.yml` chạy `macSCPTests` trên pull request và push vào `main`).
-- [TD-003](../technical-debt.md#td-003) — Build local dùng một lượt `xcodebuild` để tạo và định vị app bundle.
-- [TD-005](../technical-debt.md#td-005) — Đã chuyển app, unit test và UI test sang Swift 6 language mode.
-- [TD-006](../technical-debt.md#td-006) — Thống kê cục bộ dùng chung một bản ghi UserDefaults.
-- ~~`DataStore.swift:38` đang dùng `fatalError` khi khởi tạo `ModelContainer` thất bại; `DataStore.preview` chưa dùng `isStoredInMemoryOnly: true`~~ (Đã xử lý — 2026-11-26: bổ sung in-memory fallback + cảnh báo người dùng tại `CommanderWorkspaceView` và `DataStore(inMemoryOnly: true)` cho preview).
-- ~~Nhiều ViewModel/Service còn gọi trực tiếp `.shared` thay vì nhận qua `DependencyContainer`~~ (Đã xử lý — 2026-11-26: mở rộng `DependencyContainer` và inject vào `FileBrowserViewModel`, `CommanderViewModel`, `SettingsView`).
+
+- [TD-002](../technical-debt.md#td-002) — Scheme build local chưa được Git theo dõi.

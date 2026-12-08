@@ -16,7 +16,6 @@ related_files:
   - MacSCP/Features/Editor/Components/SearchReplaceBar.swift
   - MacSCP/Features/Editor/Components/EditorWindowAccessor.swift
 related_debt:
-  - docs/technical-debt.md#td-027
   - docs/technical-debt.md#td-009
   - docs/technical-debt.md#td-010
   - docs/technical-debt.md#td-011
@@ -100,8 +99,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 ---
 
 ## 8. Known Gaps & Technical Debt
-- ~~**P0 — Editor có thể đánh dấu đã lưu các chỉnh sửa phát sinh trong lúc chờ ghi**~~ (Đã xử lý — 2026-11-27: dùng snapshot và kiểm tra buffer khi tự đóng).
-- ~~**P0 — Nguy cơ mất dữ liệu với file non-UTF-8**~~ (Đã xử lý — 2026-11-26: `SFTPSession`, `S3Session`, và `LocalFileRepository` đều throw `AppError.invalidFileEncoding` khi file không phải UTF-8 hợp lệ).
+
 - [TD-009](../technical-debt.md#td-009) — Highlight theo snapshot.
 - [TD-010](../technical-debt.md#td-010) — Bản vá SwiftPM của grammar YAML.
 - [TD-011](../technical-debt.md#td-011) — Chỉ mục số dòng được tạo lại khi thay đổi văn bản.

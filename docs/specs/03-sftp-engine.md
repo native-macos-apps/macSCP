@@ -17,11 +17,6 @@ related_files:
   - MacSCP/Domain/Models/SSHKeyItem.swift
   - MacSCP/Domain/RepositoryProtocols/SSHKeyRepositoryProtocol.swift
   - MacSCP/Data/Repositories/FileRepository.swift
-related_debt:
-  - docs/technical-debt.md#td-026
-  - docs/technical-debt.md#td-027
-  - docs/technical-debt.md#td-034
-  - docs/technical-debt.md#td-035
 ---
 
 # SPEC-03: Native SFTP Engine & Bảo mật SSH
@@ -99,7 +94,5 @@ Cung cấp tầng kết nối SSHv2 & SFTP thuần Swift dựa trên **Apple `sw
 ---
 
 ## 8. Known Gaps & Technical Debt
-- ~~**P0 — `SFTPStreamReader` data race**~~ (Đã xử lý — 2026-11-26: chuyển sang `actor`).
-- ~~**P0 — Non-UTF-8 silent data loss:** `SFTPSession.readFileContent`~~ (Đã xử lý — 2026-11-26: throw `AppError.invalidFileEncoding`).
-- ~~**P1/P2 — Dead code & giới hạn parser:** `AcceptAllServerAuthDelegate` vẫn tồn tại trong `SSHKeyAuth.swift`; thông báo lỗi `SSHKeyParser`~~ (Đã xử lý — 2026-11-26: xóa `AcceptAllServerAuthDelegate` và đồng bộ thông báo chỉ hỗ trợ Ed25519 không mã hóa).
-- ~~**P1 — Trùng lặp connect:** Hai overload `connect` trong `SFTPSession.swift`~~ (Đã xử lý — 2026-11-26: gom vào `establishConnection`).
+
+Chưa ghi nhận khoản nợ kỹ thuật còn mở trong đặc tả này.

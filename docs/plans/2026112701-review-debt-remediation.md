@@ -1,6 +1,6 @@
 # Xử lý nợ kỹ thuật từ review ngày 2026-11-27
 
-- **Phạm vi** — 9 mục của [báo cáo review](../technical-debt.md#review-2026-11-27).
+- **Phạm vi** — 9 mục của đợt review ngày 2026-11-27.
 - **Spec liên quan** — SPEC-00, SPEC-01, SPEC-02, SPEC-04, SPEC-05, SPEC-06 và SPEC-07.
 - **Baseline** — bản review tại `c453374`, ghi vào repo ở `447a614`. Xcode 27.2 chạy 176 unit test, một test scanner local thất bại ở hai assertion.
 
@@ -24,4 +24,4 @@
 | Xóa và copy thư mục S3 | CRITICAL cho xóa, HIGH cho copy | Xóa, đổi tên và dán khi di chuyển object. |
 | Thay đổi kết nối | HIGH cho CRUD, CRITICAL cho helper Keychain chung | Workspace, connection list, server pane, luồng duplicate và lưu SSH key. |
 
-Trong luồng S3, đã chặn thêm thao tác lên object trùng hoặc prefix chồng lấn trước bước copy/xóa. Giới hạn khôi phục khi tiến trình bị dừng giữa hai lần ghi và việc chuyển cả target sang Swift 6 được ghi trong [TD-004](../technical-debt.md#td-004) và [TD-005](../technical-debt.md#td-005).
+Trong luồng S3, đã chặn thêm thao tác lên object trùng hoặc prefix chồng lấn trước bước copy/xóa. Giới hạn khôi phục khi tiến trình bị dừng giữa hai lần ghi và việc chuyển cả target sang Swift 6 được ghi trong [TD-004](../technical-debt.md#td-004) và `TD-005`.

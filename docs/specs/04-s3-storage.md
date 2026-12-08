@@ -3,16 +3,13 @@ id: SPEC-04
 title: Amazon S3 & S3-Compatible Storage
 status: active
 last_updated: 2026-11-27
+related_debt:
+  - docs/technical-debt.md#td-008
 related_files:
   - MacSCP/Data/S3/S3Session.swift
   - MacSCP/Data/S3/S3SessionProtocol.swift
   - MacSCP/Data/Repositories/S3FileRepository.swift
   - MacSCP/Domain/Models/S3Credentials.swift
-related_debt:
-  - docs/technical-debt.md#td-026
-  - docs/technical-debt.md#td-029
-  - docs/technical-debt.md#td-030
-  - docs/technical-debt.md#td-036
 ---
 
 # SPEC-04: Amazon S3 & S3-Compatible Storage
@@ -88,8 +85,5 @@ Cho phép người dùng duyệt và thao tác đối tượng trên **Amazon S3
 ---
 
 ## 8. Known Gaps & Technical Debt
-- ~~**P1 — Xóa thư mục có thể báo thành công khi chỉ xóa được một phần**~~ (Đã xử lý — 2026-11-27: đọc `DeleteObjectsOutput.errors` trên mọi trang).
-- ~~**P0 — Di chuyển thư mục với prefix chồng lấn có thể xóa cả bản vừa copy**~~ (Đã xử lý — 2026-11-27: kiểm tra prefix trước khi gọi S3 và nhận diện thư mục ở chế độ duyệt toàn tài khoản).
-- ~~**P0 — Force unwrap & Data race:** Force unwrap `s3!` ở `S3Session.swift:64,67` và `S3StreamReader` là `@unchecked Sendable` không lock~~ (Đã xử lý — 2026-11-26: dùng biến local `client` và chuyển `S3StreamReader` sang `actor`).
-- ~~**P1 — God Object:** `S3Session.swift` dài 1,249 dòng~~ (Đã xử lý — 2026-11-26: tách `S3PathResolver`, `S3ErrorMapper`, và `S3Session+Transfers`).
-- ~~**P2 — Logging overhead:** `S3Session.log(_:)` tạo `Task { @MainActor ... }`~~ (Đã xử lý — 2026-11-26: gọi trực tiếp `logInfo(..., category: .s3)`).
+
+- [TD-008](../technical-debt.md#td-008) — Tạm hoãn bổ sung mock ở lớp AWS SDK cho `S3Session`.

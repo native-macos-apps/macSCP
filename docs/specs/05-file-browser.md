@@ -22,12 +22,6 @@ related_files:
   - MacSCP/Services/ClipboardService.swift
   - MacSCP/Services/NavigationService.swift
   - MacSCP/Services/FileTypeService.swift
-related_debt:
-  - docs/technical-debt.md#td-030
-  - docs/technical-debt.md#td-031
-  - docs/technical-debt.md#td-033
-  - docs/technical-debt.md#td-035
-  - docs/technical-debt.md#td-042
 ---
 
 # SPEC-05: File Browser, Local Access, Quick Look & File Info
@@ -105,8 +99,5 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 ---
 
 ## 8. Known Gaps & Technical Debt
-- ~~**P0/P1 — Ghi vào đích local và tính đầy đủ của cây upload**~~ (Đã xử lý — 2026-11-27: staging trước khi thay đích, bản kê quét đầy đủ và đường dẫn tương đối chuẩn hóa). Xem [SPEC-06](06-transfer-engine.md).
-- ~~**P1 — God Object & Leaky Abstraction:** `FileBrowserViewModel.swift` dài 1,355 dòng và phân nhánh trực tiếp theo `sftpSession`/`s3Session`/`isLocal`~~ (Đã xử lý — 2026-11-26: tách `BrowserSessionProtocol`, `BrowserQuickLookController`, và `FileTransferManager`).
-- ~~**P1 — Rò rỉ bộ nhớ & file tạm trong Quick Look**~~ (Đã xử lý — 2026-11-26: `BrowserQuickLookController` dùng `NSCache`, xóa cache khi `disconnect()`, không cache lỗi, và `defer` xóa file tạm).
-- ~~**P0 — `LocalFileStreamReader` data race**~~ (Đã xử lý — 2026-11-26: chuyển sang `actor`).
-- ~~**P2 — Dead code:** `navigateWithoutHistory(to:)` không được gọi; log category CRUD bị hardcode `.sftp`~~ (Đã xử lý — 2026-11-26: xóa `navigateWithoutHistory`, dùng `session.logCategory`).
+
+Chưa ghi nhận khoản nợ kỹ thuật còn mở trong đặc tả này.

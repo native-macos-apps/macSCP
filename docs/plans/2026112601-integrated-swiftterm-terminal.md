@@ -2,7 +2,7 @@
 
 > **Ngày:** 2026-11-26  
 > **Tham chiếu Spec:** `SPEC-08` (`docs/specs/08-terminal-integration.md`), `SPEC-07` (`docs/specs/07-file-editor.md`), `SPEC-00` (`docs/specs/00-architecture.md`)  
-> **Tham chiếu Tech Debt** [TD-024](../technical-debt.md#td-024) và [TD-036](../technical-debt.md#td-036)
+> **Tham chiếu Tech Debt** `TD-024` và `TD-036`
 
 ## 1. Mục tiêu
 Thay thế hoàn toàn `TerminalLauncher.swift` (dùng `NSAppleScript` + `Terminal.app` + ghi plaintext private key tạm ra ổ đĩa) bằng cửa sổ **Integrated SSH Terminal** (`WindowID.terminal`) tương tự kiến trúc `FileEditorWindow`:

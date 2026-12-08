@@ -16,7 +16,7 @@ related_files:
   - MacSCP/Features/Connections/Components/ConnectionFormSheet.swift
   - MacSCP/Features/Connections/Components/PasswordPromptSheet.swift
 related_debt:
-  - docs/technical-debt.md#td-034
+  - docs/technical-debt.md#td-004
 ---
 
 # SPEC-02: Quản lý Kết nối & Thư mục
@@ -107,6 +107,5 @@ Cho phép người dùng tạo, lưu trữ, phân loại, tìm kiếm và kết 
 ---
 
 ## 8. Known Gaps & Technical Debt
-- ~~**P1 — SwiftData và Keychain có thể lệch trạng thái khi thao tác trả lỗi**~~ (Đã xử lý — 2026-11-27: điều phối ghi, báo lỗi rõ và bù trừ khi commit thất bại).
-- **P2 — Khôi phục sau khi tiến trình bị dừng giữa hai lần ghi.** Cơ chế bù trừ chạy trong tiến trình hiện hành. Chưa có journal để đối soát lần khởi động sau.
-- ~~`KeychainService.swift` đang trùng lặp boilerplate CRUD giữa Password và S3 Credentials~~ (Đã xử lý — 2026-11-26: gom vào `KeychainStore` dùng chung với `SSHKeyStorageService`).
+
+- [TD-004](../technical-debt.md#td-004) — Khôi phục sau khi tiến trình bị dừng giữa hai lần ghi. Cơ chế bù trừ chạy trong tiến trình hiện hành. Chưa có journal để đối soát lần khởi động sau.
