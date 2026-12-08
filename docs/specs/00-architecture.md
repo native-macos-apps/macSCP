@@ -10,6 +10,7 @@ related_files:
   - MacSCP/Core/Utilities/WindowManager.swift
   - MacSCP/Core/Errors/AppError.swift
 related_debt:
+  - docs/technical-debt.md#td-003
   - docs/technical-debt.md#td-005
   - docs/technical-debt.md#td-029
   - docs/technical-debt.md#td-032
@@ -86,8 +87,9 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 ### Build local
 
 - `./run-local.sh` dùng scheme `macSCP (Local)` và cấu hình `Local`, ký ad hoc rồi mở `build/macSCP.app`.
+- Mỗi lượt build gọi `xcodebuild` một lần. Script đặt `SYMROOT` thành `build/.products` và chép `build/.products/Local/macSCP.app` sang `build/macSCP.app` sau khi build thành công.
 - `build-local.sh` truyền `MARKETING_VERSION` và `CURRENT_PROJECT_VERSION` để Xcode tạo `Info.plist`. Script ưu tiên `MACSCP_VERSION` và `MACSCP_BUILD_NUMBER`. Khi không có giá trị ghi đè, script lấy version từ Git tag `v*` gần nhất nếu đúng dạng `vX.Y.Z` và lấy build number theo ngày (`MMDDYYYY`). Nếu không xác định được version hợp lệ, Xcode dùng `MARKETING_VERSION` của project.
-- Các lần chạy dùng lại DerivedData của Xcode. Script cố định `PATH` của công cụ build và dùng pipe cho log để đầu vào của các tác vụ build ổn định giữa các phiên terminal. SwiftPM bỏ kiểm tra cập nhật từ xa khi build local.
+- Các lần chạy dùng lại dữ liệu trung gian và cache SwiftPM trong DerivedData của Xcode. Script cố định `PATH` của công cụ build và dùng pipe cho log để đầu vào của các tác vụ build ổn định giữa các phiên terminal. SwiftPM bỏ kiểm tra cập nhật từ xa khi build local.
 - Hai lần build liên tiếp mà mã nguồn, toolchain, cấu hình và dependency không đổi phải dùng lại kết quả biên dịch Swift/C.
 
 ### Build trên GitHub Actions
@@ -107,6 +109,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 
 ## 7. Known Gaps & Technical Debt
 - ~~**P2 — CI chưa chạy unit tests trên pull request**~~ (Đã xử lý — 2026-11-27: workflow `unit-tests.yml` chạy `macSCPTests` trên pull request và push vào `main`).
+- [TD-003](../technical-debt.md#td-003) — Build local dùng một lượt `xcodebuild` để tạo và định vị app bundle.
 - [TD-005](../technical-debt.md#td-005) — Đã chuyển app, unit test và UI test sang Swift 6 language mode.
 - ~~`DataStore.swift:38` đang dùng `fatalError` khi khởi tạo `ModelContainer` thất bại; `DataStore.preview` chưa dùng `isStoredInMemoryOnly: true`~~ (Đã xử lý — 2026-11-26: bổ sung in-memory fallback + cảnh báo người dùng tại `CommanderWorkspaceView` và `DataStore(inMemoryOnly: true)` cho preview).
 - ~~Nhiều ViewModel/Service còn gọi trực tiếp `.shared` thay vì nhận qua `DependencyContainer`~~ (Đã xử lý — 2026-11-26: mở rộng `DependencyContainer` và inject vào `FileBrowserViewModel`, `CommanderViewModel`, `SettingsView`).

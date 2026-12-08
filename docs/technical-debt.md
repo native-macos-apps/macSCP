@@ -8,7 +8,7 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 | --- | --- | --- | --- |
 | [TD-001](#td-001) | Bản đã cài vẫn dùng feed Sparkle cũ | P1 | Đang mở |
 | [TD-002](#td-002) | Scheme build local chưa được Git theo dõi | P2 | Đang mở |
-| [TD-003](#td-003) | Build local khởi tạo Xcode hai lần cho mỗi lượt | P2 | Đang mở |
+| [TD-003](#td-003) | Build local khởi tạo Xcode hai lần cho mỗi lượt | P2 | Đã xử lý · 2026-12-08 |
 | [TD-004](#td-004) | Khôi phục sau khi app dừng giữa hai lần ghi | P2 | Đang mở |
 | [TD-005](#td-005) | Swift 6 cho toàn bộ target | P2 | Đã xử lý · 2026-12-08 |
 | [TD-006](#td-006) | Đơn giản hóa AnalyticsService | P2 | Đang mở |
@@ -73,9 +73,11 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 
 **Build local khởi tạo Xcode hai lần cho mỗi lượt**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
 
-[build-local.sh:71–76](../build-local.sh#L71-L76) chạy `xcodebuild` lần nữa để tìm app bundle sau khi build. Đo chi phí truy vấn riêng và tìm cách lấy đường dẫn sản phẩm từ cùng lượt build trong khi vẫn dùng DerivedData của Xcode.
+- **Vấn đề.** Script gọi thêm `xcodebuild -showBuildSettings` để tìm app bundle sau khi build. Lượt truy vấn riêng mất 28,37 giây trên Xcode 27.2.
+- **Đã xử lý.** Truyền `SYMROOT` trong lệnh build để Xcode và SwiftPM dùng thư mục sản phẩm `build/.products`. Script chép app sang `build/macSCP.app`. Dữ liệu trung gian và cache SwiftPM vẫn nằm trong DerivedData. [Cấu hình build](../build-local.sh#L14) · [Sao chép app](../build-local.sh#L77)
+- **Xác minh.** Hai lượt build thành công, mỗi lượt gọi `xcodebuild` đúng một lần. Lượt đầu sau khi đổi thư mục sản phẩm mất 121,13 giây. Lượt kế tiếp mất 30,98 giây với 0 tác vụ `SwiftCompile` và `CompileC`. App đầu ra vượt qua `codesign --verify --deep --strict` và có version `0.2.2`, build `12082026`. Bộ `macSCPTests` đạt 197/197 với cùng `SYMROOT`.
 
 ### TD-004
 
