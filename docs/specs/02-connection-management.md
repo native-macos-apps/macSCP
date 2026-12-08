@@ -2,7 +2,7 @@
 id: SPEC-02
 title: Quản lý Kết nối & Thư mục (Connection & Folder Management)
 status: active
-last_updated: 2026-11-27
+last_updated: 2026-12-08
 related_files:
   - MacSCP/Domain/Models/Connection.swift
   - MacSCP/Domain/Models/Folder.swift
@@ -29,7 +29,7 @@ Cho phép người dùng tạo, lưu trữ, phân loại, tìm kiếm và kết 
 ## 2. User Flows & Hành vi chính
 
 ### Flow 1: Tạo / Chỉnh sửa Connection (`ConnectionFormSheet`)
-1. Người dùng mở sheet tạo mới (`Cmd+N` hoặc nút `+`) hoặc chọn chỉnh sửa một kết nối sẵn có.
+1. Người dùng mở sheet tạo mới bằng `Cmd+N` trong cửa sổ Commander đang hoạt động hoặc nút `+`, hoặc chọn chỉnh sửa một kết nối sẵn có.
 2. Chọn loại kết nối (`ConnectionType`: `.sftp` hoặc `.s3`).
 3. Điền thông tin:
    - **Chung:** `name`, `iconName` (SF Symbols qua `IconSelectorView`), `folderId`, `description`, `tags`.

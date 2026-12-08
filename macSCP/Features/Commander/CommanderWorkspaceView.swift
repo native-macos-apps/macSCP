@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+extension FocusedValues {
+    @Entry var openNewConnection: (@MainActor () -> Void)?
+}
+
 struct CommanderWorkspaceView: View {
     @State private var viewModel: CommanderViewModel
     @State private var newFolderName = ""
@@ -23,6 +27,10 @@ struct CommanderWorkspaceView: View {
     }
 
     var body: some View {
+        let openNewConnection: @MainActor () -> Void = {
+            viewModel.connectionListViewModel.isShowingNewConnectionSheet = true
+        }
+
         VStack(spacing: 0) {
             if viewModel.isDualPane {
                 HSplitView {
@@ -46,6 +54,7 @@ struct CommanderWorkspaceView: View {
                 .frame(minWidth: 500, maxWidth: .infinity)
             }
         }
+        .focusedSceneValue(\.openNewConnection, openNewConnection)
         .frame(minWidth: WindowSize.minCommander.width, minHeight: WindowSize.minCommander.height)
         .toolbar {
             // View Mode Toggle (Dual-Pane vs Single-Pane)
@@ -79,9 +88,7 @@ struct CommanderWorkspaceView: View {
             // Toolbar Actions
             ToolbarItemGroup(placement: .primaryAction) {
                 // New Connection
-                Button {
-                    viewModel.connectionListViewModel.isShowingNewConnectionSheet = true
-                } label: {
+                Button(action: openNewConnection) {
                     Label("New Connection", systemImage: "plus")
                 }
                 .help("Add New Connection")

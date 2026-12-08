@@ -39,13 +39,17 @@ final class CommanderViewModelTests: XCTestCase {
 
     // MARK: - Symmetry Tests (User requirement: both panes can be local, both remote, or any combination)
 
-    func testBothPanesCanBeLocal() async {
+    func testBothPanesCanBeLocal() async throws {
         sut.switchToLocal(in: .right)
 
         XCTAssertEqual(sut.leftPane.contentType, .local, "Left pane should be local")
         XCTAssertEqual(sut.rightPane.contentType, .local, "Right pane should be local")
         XCTAssertNotNil(sut.rightPane.browserViewModel, "Right pane should have a browser ViewModel")
         XCTAssertTrue(sut.rightPane.browserViewModel?.isLocal ?? false, "Right pane should be local")
+        let leftPath = try XCTUnwrap(sut.leftPane.browserViewModel?.currentPath)
+        XCTAssertEqual(sut.rightPane.browserViewModel?.currentPath, leftPath)
+        XCTAssertNotEqual(leftPath, LocalFileRepository.userHomeDirectory)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: leftPath), [])
     }
 
     func testBothPanesCanBeServers() {

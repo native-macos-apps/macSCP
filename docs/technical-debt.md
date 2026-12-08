@@ -44,9 +44,10 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 | [TD-036](#td-036) | Thiếu nhất quán và xử lý lỗi mong manh | P1 | Đã xử lý · 2026-11-26 |
 | [TD-037](#td-037) | File cá nhân của Xcode bị track trong Git | P2 | Đã xử lý · 2026-11-26 |
 | [TD-038](#td-038) | Khoảng trống kiểm thử ở tầng ViewModel, Service và Repository | P2 | Đã xử lý · 2026-11-26 |
-| [TD-039](#td-039) | Fallback icon dùng API AppKit đã deprecated | P2 | Đang mở |
-| [TD-040](#td-040) | Hai test Browser chưa xác nhận hành vi cần kiểm tra | P2 | Đang mở |
-| [TD-041](#td-041) | Unit test phụ thuộc quyền truy cập thư mục home | P2 | Đang mở |
+| [TD-039](#td-039) | Fallback icon dùng API AppKit đã deprecated | P2 | Đã xử lý · 2026-12-08 |
+| [TD-040](#td-040) | Hai test Browser chưa xác nhận hành vi cần kiểm tra | P2 | Đã xử lý · 2026-12-08 |
+| [TD-041](#td-041) | Unit test phụ thuộc quyền truy cập thư mục home | P2 | Đã xử lý · 2026-12-08 |
+| [TD-042](#td-042) | Phím tắt New Folder và Refresh chưa gọi hành động | P2 | Đang mở |
 
 ## Chi tiết từng khoản
 
@@ -413,25 +414,36 @@ Các phần còn tồn đọng được theo dõi tại [TD-006](#td-006) và [T
 
 **Fallback icon dùng API AppKit đã deprecated**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
 
-Khi không ánh xạ được phần mở rộng sang `UTType`, `FileTypeService` gọi `NSWorkspace.icon(forFileType:)`, API đã deprecated từ macOS 12. Chọn fallback qua `icon(for:)` và xác nhận icon cho các phần mở rộng chưa đăng ký. [FileTypeService.swift](../macSCP/Services/FileTypeService.swift#L33-L43)
+- **Vấn đề.** Fallback trong `FileTypeService` gọi `NSWorkspace.icon(forFileType:)`, API đã deprecated từ macOS 12.
+- **Đã xử lý và xác minh.** Dùng `NSWorkspace.icon(for: .item)` cho phần mở rộng chưa đăng ký hoặc bị thiếu. Unit test tạo phần mở rộng chưa đăng ký và xác nhận icon trả về khớp với icon chung của hệ thống. [FileTypeService.swift](../macSCP/Services/FileTypeService.swift#L19-L38) · [FileBrowserViewModelTests.swift](../macSCPTests/Features/FileBrowserViewModelTests.swift#L388-L397)
 
 ### TD-040
 
 **Hai test Browser chưa xác nhận hành vi cần kiểm tra**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
 
-Unit test lỗi kết nối chưa gọi `connect()` và chỉ kiểm tra trạng thái chưa kết nối ban đầu. UI test `Cmd+N` lấy sheet nhưng assertion luôn đúng. Cho mock kết nối trả lỗi rồi kiểm tra trạng thái lỗi của ViewModel, đồng thời xác nhận sheet xuất hiện sau phím tắt. [FileBrowserViewModelTests.swift](../macSCPTests/Features/FileBrowserViewModelTests.swift#L67-L82) · [BrowserFlowUITests.swift](../macSCPUITests/BrowserFlowUITests.swift#L81-L89)
+- **Vấn đề.** Unit test lỗi kết nối bỏ qua `connect()`. UI test `Cmd+N` luôn thành công, còn handler của menu để trống.
+- **Đã xử lý và xác minh.** Mock SFTP trả lỗi xác thực để unit test kiểm tra ViewModel ở trạng thái lỗi và repository chưa liệt kê tệp. Menu chuyển `Cmd+N` đến thao tác New Connection của cửa sổ Commander đang hoạt động. UI test xác nhận sheet **New Connection** xuất hiện sau khi nhấn phím tắt. [FileBrowserViewModelTests.swift](../macSCPTests/Features/FileBrowserViewModelTests.swift#L69-L88) · [MacSCPApp.swift](../macSCP/App/MacSCPApp.swift#L121-L137) · [BrowserFlowUITests.swift](../macSCPUITests/BrowserFlowUITests.swift#L81-L91)
 
 ### TD-041
 
 **Unit test phụ thuộc quyền truy cập thư mục home**
 
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
+
+- **Vấn đề.** Pane Local lúc khởi động app host và pane Local thứ hai trong test cùng liệt kê thư mục home. Trên máy kiểm tra, bộ test kẹt khi đọc thuộc tính tệp qua `getxattr`.
+- **Đã xử lý và xác minh.** App host của XCTest và app khởi chạy với `--uitesting` tạo một thư mục tạm riêng cho các pane Local mặc định trong mỗi tiến trình. Đường dẫn truyền tường minh vẫn được ưu tiên. Test Commander xác nhận hai pane dùng cùng thư mục trống, và toàn bộ 197 unit test chạy xong với Xcode 27.2. [DependencyContainer.swift](../macSCP/App/DependencyContainer.swift#L150-L179) · [CommanderViewModelTests.swift](../macSCPTests/Features/CommanderViewModelTests.swift#L42-L53)
+
+### TD-042
+
+**Phím tắt New Folder và Refresh chưa gọi hành động**
+
 **Ưu tiên** P2 · **Trạng thái** Đang mở
 
-App host của `macSCPTests` mở pane Local lúc khởi động, và test mở pane thứ hai cũng dùng thư mục home thật. Trên máy kiểm tra, lời gọi đọc thuộc tính tệp chặn tại `getxattr` và bộ test không tiếp tục. Dùng thư mục fixture cho pane Local khi chạy unit test để tách bộ test khỏi quyền và nội dung thư mục cá nhân. [DependencyContainer.swift](../macSCP/App/DependencyContainer.swift#L150-L160) · [CommanderViewModel.swift](../macSCP/Features/Commander/CommanderViewModel.swift#L219-L237)
+Menu khai báo `Cmd+Shift+N` và `Cmd+R` với handler rỗng. UI test Refresh hiện chỉ kiểm tra app vẫn ở foreground. Nối New Folder với sheet của Commander đang hoạt động, chuyển Refresh đến pane hoặc cửa sổ đang hoạt động, rồi kiểm tra kết quả của cả hai phím tắt bằng UI test. [Menu Refresh](../macSCP/App/MacSCPApp.swift#L104-L109) · [Menu New Folder](../macSCP/App/MacSCPApp.swift#L132-L135) · [BrowserFlowUITests.swift](../macSCPUITests/BrowserFlowUITests.swift#L93-L102)
 
 ## Lịch sử kiểm chứng
 

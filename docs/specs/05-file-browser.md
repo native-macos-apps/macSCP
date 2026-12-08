@@ -2,7 +2,7 @@
 id: SPEC-05
 title: File Browser, Local Access, Quick Look & File Info
 status: active
-last_updated: 2026-11-27
+last_updated: 2026-12-08
 related_files:
   - MacSCP/Features/Browser/FileBrowserViewModel.swift
   - MacSCP/Features/Browser/FileBrowserView.swift
@@ -40,6 +40,7 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 
 ### Flow 1: Điều hướng & Hiển thị Danh sách File
 - **Native Table (`NativeFileTableView` — AppKit `NSOutlineView`):** Hiển thị icon hệ thống (`FileTypeService.systemIcon`), tên, kích thước (`displaySize`), ngày sửa đổi, quyền Unix (`permissions`).
+- File có phần mở rộng chưa đăng ký hoặc không có phần mở rộng dùng icon hệ thống chung.
 - **Sắp xếp & Lọc:** Thư mục luôn đứng trước file (`RemoteFile.sortedFiles`); sắp xếp theo `Name`, `Size`, `Date Modified`, `Type` (tăng/giảm dần); bật/tắt hiển thị file ẩn (`showHiddenFiles`).
 - **Lịch sử & Breadcrumb:** Hỗ trợ Back / Forward (`NavigationService`), Up (`canGoUp`), Refresh (`Cmd+R`), và thanh `BreadcrumbView` (`pathComponents`) nhảy nhanh về bất kỳ thư mục cha nào.
 

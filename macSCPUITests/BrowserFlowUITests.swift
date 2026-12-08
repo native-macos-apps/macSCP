@@ -79,13 +79,15 @@ final class BrowserFlowUITests: XCTestCase {
     // MARK: - Keyboard Shortcut Tests
 
     func testCommandNOpensNewConnection() {
-        // When
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 5))
+        let sheet = window.sheets.firstMatch
+        XCTAssertFalse(sheet.exists)
+
         app.typeKey("n", modifierFlags: .command)
 
-        // Then
-        let sheet = app.sheets.firstMatch
-        // Note: The sheet may or may not appear depending on implementation
-        XCTAssertTrue(true) // Placeholder - verify behavior in actual testing
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        XCTAssertTrue(sheet.staticTexts["New Connection"].exists)
     }
 
     func testCommandRRefreshes() {

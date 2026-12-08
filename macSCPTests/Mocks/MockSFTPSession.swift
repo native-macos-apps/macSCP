@@ -42,6 +42,10 @@ actor MockSFTPSession: SFTPSessionProtocol {
     var mockCommandOutput: String = ""
     var mockError: Error?
 
+    init(error: Error? = nil) {
+        mockError = error
+    }
+
     // MARK: - Protocol Implementation
 
     func connect(host: String, port: Int, username: String, password: String) async throws {

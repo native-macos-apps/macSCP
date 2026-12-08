@@ -147,12 +147,32 @@ final class DependencyContainer: ObservableObject {
         LocalFileRepository()
     }
 
+    private lazy var testLocalDirectory: URL? = {
+        let process = ProcessInfo.processInfo
+        guard process.environment["XCTestConfigurationFilePath"] != nil
+                || process.arguments.contains("--uitesting") else {
+            return nil
+        }
+
+        let fileManager = FileManager.default
+        let directory = fileManager.temporaryDirectory.appendingPathComponent(
+            "macSCP-LocalFixture-\(UUID())",
+            isDirectory: true
+        )
+        do {
+            try fileManager.createDirectory(at: directory, withIntermediateDirectories: false)
+            return directory
+        } catch {
+            preconditionFailure("Could not create the Local pane test fixture: \(error)")
+        }
+    }()
+
     func makeLocalFileBrowserViewModel(initialPath: String? = nil) -> FileBrowserViewModel {
         let localRepo = makeLocalFileRepository()
         return FileBrowserViewModel(
             localRepository: localRepo,
             clipboardService: clipboardService,
-            initialPath: initialPath,
+            initialPath: initialPath ?? testLocalDirectory?.path,
             windowManager: windowManager,
             transferSettings: transferSettings,
             batchTransferCoordinator: batchTransferCoordinator

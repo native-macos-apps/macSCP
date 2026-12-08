@@ -99,17 +99,7 @@ struct MacSCPApp: App {
             CheckForUpdatesView(viewModel: checkForUpdatesViewModel)
         }
 
-        CommandGroup(replacing: .newItem) {
-            Button("New Connection") {
-                // Handled by main window
-            }
-            .keyboardShortcut("n", modifiers: .command)
-
-            Button("New Folder") {
-                // Handled by main window
-            }
-            .keyboardShortcut("n", modifiers: [.command, .shift])
-        }
+        NewItemCommands()
 
         CommandGroup(after: .toolbar) {
             Button("Refresh") {
@@ -124,6 +114,25 @@ struct MacSCPApp: App {
                     NSWorkspace.shared.open(url)
                 }
             }
+        }
+    }
+}
+
+private struct NewItemCommands: Commands {
+    @FocusedValue(\.openNewConnection) private var openNewConnection
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Connection") {
+                openNewConnection?()
+            }
+            .keyboardShortcut("n", modifiers: .command)
+            .disabled(openNewConnection == nil)
+
+            Button("New Folder") {
+                // Handled by main window
+            }
+            .keyboardShortcut("n", modifiers: [.command, .shift])
         }
     }
 }

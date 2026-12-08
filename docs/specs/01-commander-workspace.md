@@ -2,7 +2,7 @@
 id: SPEC-01
 title: Dual-Pane Commander Workspace
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 related_files:
   - MacSCP/Features/Commander/CommanderWorkspaceView.swift
   - MacSCP/Features/Commander/CommanderViewModel.swift
@@ -84,6 +84,7 @@ Không gian làm việc chính của MacSCP thiết kế theo mô hình **Dual-P
 ## 6. Security, Concurrency & Invariants
 - **Session Cleanup Invariant:** Khi thay thế `browserViewModel` của một pane, **luôn capture `let previousVM = targetPane.browserViewModel` trước** khi gán mới, sau đó mới `Task { await previousVM?.disconnect() }`.
 - Toàn bộ trạng thái pane và UI binding chạy trên `@MainActor`.
+- App host của XCTest và app khởi chạy với `--uitesting` dùng chung một thư mục tạm cho các pane Local mặc định trong mỗi tiến trình. Khi có đường dẫn khởi tạo cụ thể, pane mở đường dẫn đó.
 
 ---
 

@@ -5,6 +5,8 @@
 //  Unit tests for FileBrowserViewModel
 //
 
+import AppKit
+import UniformTypeIdentifiers
 import XCTest
 @testable import macSCP
 
@@ -65,20 +67,25 @@ final class FileBrowserViewModelTests: XCTestCase {
     }
 
     func testConnect_Error() async {
-        // Given
-        await MainActor.run {
-            Task {
-                await mockSFTPSession.reset()
-            }
+        let session = MockSFTPSession(error: AppError.authenticationFailed)
+        let browser = FileBrowserViewModel(
+            connection: testConnection,
+            sftpSession: session,
+            fileRepository: mockFileRepository,
+            clipboardService: mockClipboardService,
+            password: "testpass"
+        )
+
+        await browser.connect()
+
+        let connectCalled = await session.connectPasswordCalled
+        XCTAssertTrue(connectCalled)
+        XCTAssertFalse(browser.isConnected)
+        XCTAssertFalse(mockFileRepository.listFilesCalled)
+        guard case .error(let error) = browser.state else {
+            return XCTFail("Expected a connection error")
         }
-        // Note: Setting error on actor requires proper handling
-        // For this test, we'll verify the error state
-
-        // When
-        // await sut.connect()
-
-        // Then - state management tests
-        XCTAssertFalse(sut.isConnected)
+        XCTAssertEqual(error, .authenticationFailed)
     }
 
     func testDisconnect() async {
@@ -376,6 +383,17 @@ final class FileBrowserViewModelTests: XCTestCase {
         XCTAssertNotEqual(bucketIcon.tiffRepresentation, folderIcon.tiffRepresentation)
         XCTAssertEqual(FileTypeService.typeDescription(for: bucket), "Bucket")
         XCTAssertEqual(FileTypeService.typeDescription(for: folder), "Folder")
+    }
+
+    func testUnknownExtensionUsesGenericSystemIcon() {
+        let suffix = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        let name = "file.macscp\(suffix)"
+        let file = RemoteFile(name: name, path: "/\(name)", isDirectory: false, size: 0, permissions: "-rw-r--r--")
+
+        let icon = FileTypeService.systemIcon(for: file)
+
+        XCTAssertTrue(icon.isValid)
+        XCTAssertEqual(icon.tiffRepresentation, NSWorkspace.shared.icon(for: .item).tiffRepresentation)
     }
 
     // MARK: - Batch Progress Tracker & Snapshot Ordering Tests

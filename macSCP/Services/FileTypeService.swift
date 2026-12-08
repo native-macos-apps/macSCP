@@ -32,12 +32,8 @@ enum FileTypeService {
             return NSWorkspace.shared.icon(for: .symbolicLink)
         }
 
-        if let utType = utType(for: file.fileExtension) {
+        if let utType = utType(for: file.fileExtension), !utType.isDynamic {
             return NSWorkspace.shared.icon(for: utType)
-        }
-
-        if !file.fileExtension.isEmpty {
-            return NSWorkspace.shared.icon(forFileType: file.fileExtension)
         }
 
         return NSWorkspace.shared.icon(for: .item)
