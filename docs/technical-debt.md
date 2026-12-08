@@ -196,7 +196,9 @@ Tuy nhiên, quá trình phát triển tích lũy một số khoản nợ kỹ th
 ### 5.2. Tô màu cú pháp theo snapshot
 
 - [ ] **P2 — Tô màu theo snapshot toàn bộ file:** `macSCP/Features/Editor/Components/EditorSyntaxHighlighter.swift:40-51` phân tích và truy vấn lại toàn bộ snapshot sau mỗi đợt nhập. Editor dùng màu mặc định khi vượt 1.048.576 đơn vị UTF-16 để giới hạn chi phí. Đo độ trễ trên JSON, Bash, YAML lớn rồi tận dụng cây cú pháp trước đó và chỉ cập nhật các vùng thay đổi.
-- [ ] **P2 — Grammar YAML ghim bản vá SwiftPM:** `macSCP.xcodeproj/project.pbxproj:928-935` ghim commit của [PR Tree-sitter YAML #46](https://github.com/tree-sitter-grammars/tree-sitter-yaml/pull/46) để biên dịch `scanner.c`. Chuyển về package chính thức khi bản phát hành đã bao gồm scanner và kiểm tra lại build cùng test YAML.
+- [ ] **P2 — Grammar YAML ghim bản vá SwiftPM:** `macSCP.xcodeproj/project.pbxproj:928-935` ghim fork `iliaskarim/tree-sitter-yaml` tại `36c673c7f3f0da95e8e300b0875a3b8c12e4fee6` để luôn biên dịch `src/scanner.c`.
+  - **Kiểm tra 2026-12-08.** Bản chính thức mới nhất [v0.7.2](https://github.com/tree-sitter-grammars/tree-sitter-yaml/releases/tag/v0.7.2) có `src/scanner.c`, nhưng [manifest SwiftPM](https://raw.githubusercontent.com/tree-sitter-grammars/tree-sitter-yaml/v0.7.2/Package.swift) chỉ thêm file này nếu kiểm tra đường dẫn tương đối thành công. Khi build một executable SwiftPM tiêu thụ grammar, v0.7.2 lỗi liên kết vì thiếu các symbol `tree_sitter_yaml_external_scanner_*`. Với cùng phép thử, fork đang ghim build thành công và phân tích được mẫu YAML trong test editor cùng một mẫu chuỗi nhiều dòng có escape xuống dòng. Phép thử chạy độc lập với bộ test Xcode của MacSCP.
+  - [PR Tree-sitter YAML #46](https://github.com/tree-sitter-grammars/tree-sitter-yaml/pull/46) vẫn xuất hiện trong [danh sách PR đang mở](https://github.com/tree-sitter-grammars/tree-sitter-yaml/pulls) tại thời điểm kiểm tra. Giữ pin hiện tại và đánh giá lại khi upstream phát hành bản đưa `src/scanner.c` vào nguồn build SwiftPM vô điều kiện. Xác nhận bằng build MacSCP và test YAML trước khi chuyển package.
 
 ### 5.3. Cập nhật chỉ mục số dòng
 
