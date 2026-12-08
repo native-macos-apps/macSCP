@@ -2,7 +2,7 @@
 id: SPEC-09
 title: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 related_files:
   - MacSCP/Services/AppLockManager.swift
   - MacSCP/Services/BiometricAuthService.swift
@@ -14,8 +14,6 @@ related_files:
   - MacSCP/Features/Settings/CheckForUpdatesViewModel.swift
   - MacSCP/Services/TransferSettings.swift
   - MacSCP/Data/SFTP/Engine/KnownHostsManager.swift
-related_debt:
-  - docs/technical-debt.md#td-001
 ---
 
 # SPEC-09: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
@@ -47,8 +45,7 @@ Gồm 4 tab (`SettingsTab`):
 ### Flow 3: Tự động Cập nhật (Sparkle)
 - `MacSCPApp` khởi tạo `SPUStandardUpdaterController(startingUpdater: true, ...)`.
 - Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
-- Workflow phát hành theo tag ký DMG bằng secret `SPARKLE_PRIVATE_KEY` của repo mới, rồi cập nhật `appcast.xml` trên `main` sau khi tải DMG lên GitHub Releases. Khóa ký phải tương ứng với `SUPublicEDKey` của ứng dụng.
-- Các bản từng cài với URL feed cũ cần cài bản đã dùng feed mới để chuyển sang nhận cập nhật từ repo mới. [GitHub Releases](https://github.com/native-macos-apps/macSCP/releases)
+- Workflow phát hành theo tag ký DMG bằng secret `SPARKLE_PRIVATE_KEY`, rồi cập nhật `appcast.xml` trên `main` sau khi tải DMG lên GitHub Releases. Khóa ký phải tương ứng với `SUPublicEDKey` của ứng dụng.
 
 ---
 
@@ -92,10 +89,10 @@ Gồm 4 tab (`SettingsTab`):
 ## 7. Acceptance Criteria
 - [ ] Bật App Lock khóa toàn bộ cửa sổ khi mở lại app; tắt App Lock yêu cầu xác thực thành công.
 - [ ] Cả 4 tab trong Settings lưu và áp dụng thay đổi ngay lập tức.
-- [ ] Menu **Check for Updates…** đọc feed mới và có thể cài bản cập nhật đã ký từ GitHub Releases.
+- [ ] Menu **Check for Updates…** đọc feed trong `SUFeedURL` và có thể cài bản cập nhật đã ký từ GitHub Releases.
 
 ---
 
 ## 8. Known Gaps & Technical Debt
 
-- [TD-001](../technical-debt.md#td-001) — Các bản đã cài vẫn dùng feed và khóa Sparkle cũ.
+Chưa ghi nhận khoản nợ kỹ thuật còn mở trong đặc tả này.

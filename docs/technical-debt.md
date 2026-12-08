@@ -8,7 +8,6 @@ Mã TD cao nhất đã cấp là `TD-042`. Dùng số tiếp theo sau mốc này
 
 | Mã | Khoản nợ | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- |
-| [TD-001](#td-001) | Bản đã cài vẫn dùng feed Sparkle cũ | P1 | Đang mở |
 | [TD-002](#td-002) | Scheme build local chưa được Git theo dõi | P2 | Đang mở |
 | [TD-004](#td-004) | Khôi phục sau khi app dừng giữa hai lần ghi | P2 | Đang mở |
 | [TD-007](#td-007) | Danh sách file cấp cao nhất trong snapshot cuối | P2 | Đang mở |
@@ -18,16 +17,6 @@ Mã TD cao nhất đã cấp là `TD-042`. Dùng số tiếp theo sau mốc này
 | [TD-011](#td-011) | Chỉ mục số dòng được tạo lại khi thay đổi văn bản | P2 | Đang mở |
 
 ## Chi tiết từng khoản
-
-### TD-001
-
-**Bản đã cài vẫn dùng feed Sparkle cũ**
-
-**Ưu tiên** P1 · **Trạng thái** Đang mở
-
-- **Phạm vi.** Mỗi bản app đóng gói URL feed và khóa công khai Sparkle trong Info.plist. [Cấu hình trong repo mới](../macSCP/Info.plist#L7-L10)
-- **Kiểm tra 2026-12-08.** App đang cài dùng feed và khóa cũ. Feed cũ vẫn phục vụ 0.2.7 với chữ ký Ed25519 hợp lệ theo khóa cũ. Feed mới đã phát hành 0.2.2 với chữ ký chỉ hợp lệ theo khóa mới. Tag 0.2.1 của repo mới dùng URL mới nhưng vẫn đóng gói khóa cũ. Hai app trong DMG đã kiểm tra đều ký ad hoc. [Feed cũ](https://raw.githubusercontent.com/macnev2013/macSCP/main/appcast.xml) · [Feed mới](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
-- **Hướng xử lý.** Cài thủ công bản chính thức dùng cả feed lẫn khóa mới để chuyển kênh. Nếu triển khai chuyển tự động, thiết kế đường nâng cấp xử lý cả URL và xác thực khóa cho từng nhóm bản cài, rồi xác nhận bằng luồng cập nhật Sparkle thực tế trước khi sửa feed đang phục vụ người dùng. [Tài liệu Sparkle về xoay khóa](https://sparkle-project.org/documentation/#rotating-signing-keys)
 
 ### TD-002
 
