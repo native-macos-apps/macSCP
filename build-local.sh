@@ -49,6 +49,17 @@ for arg in "$@"; do
     esac
 done
 
+VERSION="${MACSCP_VERSION:-}"
+if [ -z "$VERSION" ]; then
+    VERSION=$(git -C "$PROJECT_DIR" describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+    VERSION="${VERSION#v}"
+fi
+if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    XCODE_ARGS+=("MARKETING_VERSION=${VERSION}")
+fi
+BUILD_NUMBER="${MACSCP_BUILD_NUMBER:-$(date +%m%d%Y)}"
+XCODE_ARGS+=("CURRENT_PROJECT_VERSION=${BUILD_NUMBER}")
+
 echo "🚀 Building ${APP_NAME} locally (Scheme: '${SCHEME}', Config: '${CONFIGURATION}')..."
 
 # Xcode includes PATH and terminal-dependent diagnostics in build signatures.

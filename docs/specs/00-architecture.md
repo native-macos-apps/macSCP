@@ -85,6 +85,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 ### Build local
 
 - `./run-local.sh` dùng scheme `macSCP (Local)` và cấu hình `Local`, ký ad hoc rồi mở `build/macSCP.app`.
+- `build-local.sh` truyền `MARKETING_VERSION` và `CURRENT_PROJECT_VERSION` để Xcode tạo `Info.plist`. Script ưu tiên `MACSCP_VERSION` và `MACSCP_BUILD_NUMBER`. Khi không có giá trị ghi đè, script lấy version từ Git tag `v*` gần nhất nếu đúng dạng `vX.Y.Z` và lấy build number theo ngày (`MMDDYYYY`). Nếu không xác định được version hợp lệ, Xcode dùng `MARKETING_VERSION` của project.
 - Các lần chạy dùng lại DerivedData của Xcode. Script cố định `PATH` của công cụ build và dùng pipe cho log để đầu vào của các tác vụ build ổn định giữa các phiên terminal. SwiftPM bỏ kiểm tra cập nhật từ xa khi build local.
 - Hai lần build liên tiếp mà mã nguồn, toolchain, cấu hình và dependency không đổi phải dùng lại kết quả biên dịch Swift/C.
 
