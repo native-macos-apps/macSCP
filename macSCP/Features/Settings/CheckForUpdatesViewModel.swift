@@ -9,8 +9,6 @@ import Sparkle
 
 @MainActor
 final class CheckForUpdatesViewModel: ObservableObject {
-    nonisolated let objectWillChange = ObservableObjectPublisher()
-
     @Published var canCheckForUpdates = false
 
     private let updater: SPUUpdater

@@ -128,7 +128,7 @@ final class AppLockManager {
         }
     }
 
-    deinit {
+    isolated deinit {
         inactivityTimer?.invalidate()
         if let backgroundObserver {
             NotificationCenter.default.removeObserver(backgroundObserver)

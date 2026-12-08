@@ -10,6 +10,7 @@ related_files:
   - MacSCP/Core/Utilities/WindowManager.swift
   - MacSCP/Core/Errors/AppError.swift
 related_debt:
+  - docs/technical-debt.md#td-005
   - docs/technical-debt.md#td-029
   - docs/technical-debt.md#td-032
 ---
@@ -91,6 +92,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 
 ### Build trên GitHub Actions
 
+- Các target `macSCP`, `macSCPTests` và `macSCPUITests` dùng Swift 6 language mode trong Debug, Release và Local. Target app tiếp tục mặc định cô lập trên `MainActor`. Các package bên ngoài dùng cấu hình của từng package.
 - Workflow unit tests và release dùng các phiên bản dependency đã ghi trong `Package.resolved`. Trước khi build, cả hai workflow ghi mục phê duyệt riêng cho `SwiftTermBuildInfoPlugin` vào `plugins.json` của SwiftPM. Nếu revision SwiftTerm khác fingerprint đã duyệt, job dừng trước khi build. `xcodebuild test` và `xcodebuild archive` vẫn bật xác thực build tool plugin.
 
 ---
@@ -105,6 +107,6 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 
 ## 7. Known Gaps & Technical Debt
 - ~~**P2 — CI chưa chạy unit tests trên pull request**~~ (Đã xử lý — 2026-11-27: workflow `unit-tests.yml` chạy `macSCPTests` trên pull request và push vào `main`).
-- **P2 — Chuyển toàn bộ target sang Swift 6.** Scanner đã được kiểm tra riêng trong Swift 6 language mode. Các cảnh báo actor isolation ở những thành phần khác vẫn cần xử lý trước khi đổi language mode của target.
+- [TD-005](../technical-debt.md#td-005) — Đã chuyển app, unit test và UI test sang Swift 6 language mode.
 - ~~`DataStore.swift:38` đang dùng `fatalError` khi khởi tạo `ModelContainer` thất bại; `DataStore.preview` chưa dùng `isStoredInMemoryOnly: true`~~ (Đã xử lý — 2026-11-26: bổ sung in-memory fallback + cảnh báo người dùng tại `CommanderWorkspaceView` và `DataStore(inMemoryOnly: true)` cho preview).
 - ~~Nhiều ViewModel/Service còn gọi trực tiếp `.shared` thay vì nhận qua `DependencyContainer`~~ (Đã xử lý — 2026-11-26: mở rộng `DependencyContainer` và inject vào `FileBrowserViewModel`, `CommanderViewModel`, `SettingsView`).

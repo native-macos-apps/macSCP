@@ -8,6 +8,7 @@
 //
 
 import XCTest
+import os
 @testable import macSCP
 
 final class BatchTransferCoordinatorTests: XCTestCase {
@@ -17,9 +18,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
         let maxConcurrent = 3
         let totalItems = 12
 
-        let lock = NSLock()
-        var currentActive = 0
-        var maxActiveObserved = 0
+        let activity = OSAllocatedUnfairLock(initialState: (active: 0, peak: 0))
 
         let items = (0..<totalItems).map { i in
             TransferQueueItem(
@@ -40,19 +39,15 @@ final class BatchTransferCoordinatorTests: XCTestCase {
             retryPolicy: .none,
             tracker: tracker,
             executor: { _, progress in
-                lock.lock()
-                currentActive += 1
-                if currentActive > maxActiveObserved {
-                    maxActiveObserved = currentActive
+                activity.withLock { state in
+                    state.active += 1
+                    state.peak = max(state.peak, state.active)
                 }
-                lock.unlock()
+                defer { activity.withLock { $0.active -= 1 } }
 
                 try await Task.sleep(nanoseconds: 10_000_000) // 10ms
                 progress(100)
 
-                lock.lock()
-                currentActive -= 1
-                lock.unlock()
                 return nil
             },
             onUpdate: { _ in }
@@ -60,7 +55,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(result.completedFiles, totalItems)
         XCTAssertLessThanOrEqual(
-            maxActiveObserved,
+            activity.withLock { $0.peak },
             maxConcurrent,
             "Active concurrent tasks must never exceed configured maxConcurrent (\(maxConcurrent))"
         )
@@ -95,8 +90,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
         }
         let mockRepo = MockDirRepo()
 
-        var uploadedFiles: [String] = []
-        let lock = NSLock()
+        let uploadedPaths = OSAllocatedUnfairLock(initialState: [String]())
 
         let item1 = TransferQueueItem(
             remotePath: "/remote/bad_dir/file1.txt",
@@ -117,9 +111,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
             retryPolicy: .none,
             tracker: tracker,
             executor: { item, progress in
-                lock.lock()
-                uploadedFiles.append(item.remotePath)
-                lock.unlock()
+                uploadedPaths.withLock { $0.append(item.remotePath) }
                 progress(100)
                 return nil
             },
@@ -128,6 +120,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(result.completedFiles, 1, "Only the file in the successfully created directory should succeed")
         XCTAssertEqual(result.failedFiles, 1, "File under failed directory must fail fast")
+        let uploadedFiles = uploadedPaths.withLock { $0 }
         XCTAssertFalse(
             uploadedFiles.contains("/remote/bad_dir/file1.txt"),
             "Dependent file under failed directory must never be executed by executor"
@@ -140,8 +133,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
         let tracker = BatchProgressTracker(batchId: UUID(), totalFiles: 1, totalBytes: 100)
         let mockRepo = MockFileRepository()
 
-        var attempts = 0
-        let lock = NSLock()
+        let attempts = OSAllocatedUnfairLock(initialState: 0)
 
         let retryPolicy = TransferRetryPolicy(
             maxRetries: 3,
@@ -165,10 +157,10 @@ final class BatchTransferCoordinatorTests: XCTestCase {
             retryPolicy: retryPolicy,
             tracker: tracker,
             executor: { _, progress in
-                lock.lock()
-                attempts += 1
-                let currentAttempt = attempts
-                lock.unlock()
+                let currentAttempt = attempts.withLock { count in
+                    count += 1
+                    return count
+                }
 
                 if currentAttempt < 3 {
                     throw AppError.connectionTimeout
@@ -179,7 +171,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
             onUpdate: { _ in }
         )
 
-        XCTAssertEqual(attempts, 3, "Transient error should be retried until 3rd attempt succeeds")
+        XCTAssertEqual(attempts.withLock { $0 }, 3, "Transient error should be retried until 3rd attempt succeeds")
         XCTAssertEqual(result.completedFiles, 1)
         XCTAssertEqual(result.failedFiles, 0)
     }
@@ -189,8 +181,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
         let tracker = BatchProgressTracker(batchId: UUID(), totalFiles: 1, totalBytes: 100)
         let mockRepo = MockFileRepository()
 
-        var attempts = 0
-        let lock = NSLock()
+        let attempts = OSAllocatedUnfairLock(initialState: 0)
 
         let retryPolicy = TransferRetryPolicy(
             maxRetries: 3,
@@ -214,15 +205,13 @@ final class BatchTransferCoordinatorTests: XCTestCase {
             retryPolicy: retryPolicy,
             tracker: tracker,
             executor: { _, _ in
-                lock.lock()
-                attempts += 1
-                lock.unlock()
+                attempts.withLock { $0 += 1 }
                 throw AppError.permissionDenied
             },
             onUpdate: { _ in }
         )
 
-        XCTAssertEqual(attempts, 1, "Permanent error (permissionDenied) must NOT be retried")
+        XCTAssertEqual(attempts.withLock { $0 }, 1, "Permanent error (permissionDenied) must NOT be retried")
         XCTAssertEqual(result.completedFiles, 0)
         XCTAssertEqual(result.failedFiles, 1)
     }
@@ -347,8 +336,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
         let failedItems = result1.failedItems
         let tracker2 = BatchProgressTracker(batchId: UUID(), totalFiles: failedItems.count, totalBytes: 200)
 
-        var retriedFileNames: [String] = []
-        let lock = NSLock()
+        let retriedFileNames = OSAllocatedUnfairLock(initialState: [String]())
 
         let result2 = await coordinator.executeBatch(
             items: failedItems,
@@ -358,9 +346,7 @@ final class BatchTransferCoordinatorTests: XCTestCase {
             retryPolicy: .none,
             tracker: tracker2,
             executor: { item, progress in
-                lock.lock()
-                retriedFileNames.append(item.displayName)
-                lock.unlock()
+                retriedFileNames.withLock { $0.append(item.displayName) }
                 progress(100)
                 return nil
             },
@@ -369,6 +355,6 @@ final class BatchTransferCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(result2.completedFiles, 2)
         XCTAssertEqual(result2.failedFiles, 0)
-        XCTAssertEqual(retriedFileNames.sorted(), ["item_1.txt", "item_3.txt"].sorted())
+        XCTAssertEqual(retriedFileNames.withLock { $0.sorted() }, ["item_1.txt", "item_3.txt"].sorted())
     }
 }

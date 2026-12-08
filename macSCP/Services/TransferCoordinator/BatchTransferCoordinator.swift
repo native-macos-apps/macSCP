@@ -9,7 +9,7 @@
 import Foundation
 import os
 
-struct BatchExecutionResult: Sendable {
+nonisolated struct BatchExecutionResult: Sendable {
     let completedFiles: Int
     let failedFiles: Int
     let cancelledFiles: Int

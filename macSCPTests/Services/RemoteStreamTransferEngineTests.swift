@@ -6,27 +6,16 @@
 //
 
 import XCTest
+import os
 @testable import macSCP
 
+@MainActor
 final class RemoteStreamTransferEngineTests: XCTestCase {
-    var sourceRepo: MockFileRepository!
-    var targetRepo: MockFileRepository!
-
-    override func setUp() {
-        super.setUp()
-        sourceRepo = MockFileRepository()
-        targetRepo = MockFileRepository()
-    }
-
-    override func tearDown() {
-        sourceRepo = nil
-        targetRepo = nil
-        super.tearDown()
-    }
-
     // MARK: - Single File Streaming Tests
 
     func testSingleFileStreamTransfer() async throws {
+        let sourceRepo = MockFileRepository()
+        let targetRepo = MockFileRepository()
         let testContent = "Hello, world! This is a test for streaming file transfer between two connections."
         let testData = testContent.data(using: .utf8)!
         let sourcePath = "/remote/source/hello.txt"
@@ -41,14 +30,14 @@ final class RemoteStreamTransferEngineTests: XCTestCase {
             permissions: "-rw-r--r--"
         )
 
-        var reportedBytes: [Int64] = []
+        let progressEvents = OSAllocatedUnfairLock(initialState: [Int64]())
         try await RemoteStreamTransferEngine.transfer(
             file: sourceFile,
             from: sourceRepo,
             to: targetRepo,
             targetDirectory: targetDir,
             progress: { bytes in
-                reportedBytes.append(bytes)
+                progressEvents.withLock { $0.append(bytes) }
             }
         )
 
@@ -63,6 +52,7 @@ final class RemoteStreamTransferEngineTests: XCTestCase {
         XCTAssertNotNil(writtenData)
         XCTAssertEqual(writtenData, testData)
         XCTAssertEqual(String(data: writtenData ?? Data(), encoding: .utf8), testContent)
+        let reportedBytes = progressEvents.withLock { $0 }
         XCTAssertFalse(reportedBytes.isEmpty)
         XCTAssertEqual(reportedBytes.last, Int64(testData.count))
     }
@@ -70,6 +60,8 @@ final class RemoteStreamTransferEngineTests: XCTestCase {
     // MARK: - Directory Recursive Streaming Tests
 
     func testDirectoryRecursiveStreamTransfer() async throws {
+        let sourceRepo = MockFileRepository()
+        let targetRepo = MockFileRepository()
         let rootDirPath = "/source/folder"
         let targetDir = "/target"
 

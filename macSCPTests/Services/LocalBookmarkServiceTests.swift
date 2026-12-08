@@ -8,24 +8,25 @@
 import XCTest
 @testable import macSCP
 
+@MainActor
 final class LocalBookmarkServiceTests: XCTestCase {
     private let testKey = "macscp.local.homeBookmarkData"
     private var originalBookmarkData: Data?
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         originalBookmarkData = UserDefaults.standard.data(forKey: testKey)
         UserDefaults.standard.removeObject(forKey: testKey)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         if let original = originalBookmarkData {
             UserDefaults.standard.set(original, forKey: testKey)
         } else {
             UserDefaults.standard.removeObject(forKey: testKey)
         }
         LocalBookmarkService.shared.stopAccess()
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testInitialStateHasNoBookmark() {

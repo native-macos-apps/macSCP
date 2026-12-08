@@ -58,7 +58,7 @@ enum SFTPStatusCode: UInt32, Sendable {
 
 // MARK: - SFTP Open Flags
 
-struct SFTPOpenFlags: OptionSet, Sendable {
+nonisolated struct SFTPOpenFlags: OptionSet, Sendable {
     let rawValue: UInt32
 
     static let read   = SFTPOpenFlags(rawValue: 0x00000001) // SSH_FXF_READ
@@ -71,7 +71,7 @@ struct SFTPOpenFlags: OptionSet, Sendable {
 
 // MARK: - SFTP Attribute Flags
 
-struct SFTPAttributeFlags: OptionSet, Sendable {
+nonisolated struct SFTPAttributeFlags: OptionSet, Sendable {
     let rawValue: UInt32
 
     static let size        = SFTPAttributeFlags(rawValue: 0x00000001) // SSH_FILEXFER_ATTR_SIZE

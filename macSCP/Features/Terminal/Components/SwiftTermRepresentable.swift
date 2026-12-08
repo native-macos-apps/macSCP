@@ -108,10 +108,8 @@ struct SwiftTermRepresentable: NSViewRepresentable {
             }
         }
 
-        nonisolated func requestOpenLink(source: TerminalView, request: TerminalLinkRequest) {
-            Task { @MainActor in
-                request.openDefault()
-            }
+        func requestOpenLink(source: TerminalView, request: TerminalLinkRequest) {
+            request.openDefault()
         }
     }
 }

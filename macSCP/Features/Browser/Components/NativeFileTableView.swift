@@ -28,7 +28,7 @@ final class FileTreeNode {
 // MARK: - NativeFileTableView
 
 struct NativeFileTableView: NSViewRepresentable {
-    static let macSCPDragType = NSPasteboard.PasteboardType("com.macscp.file-drag")
+    nonisolated static let macSCPDragType = NSPasteboard.PasteboardType("com.macscp.file-drag")
 
     @Bindable var viewModel: FileBrowserViewModel
     let files: [RemoteFile]

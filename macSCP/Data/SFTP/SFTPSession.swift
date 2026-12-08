@@ -35,7 +35,7 @@ actor SFTPSession: SFTPSessionProtocol {
     ) async throws {
         logInfo("Connecting to \(username)@\(host):\(port) with password", category: .sftp)
         try await establishConnection(host: host, port: port, authLabel: "password") {
-            SimplePasswordDelegate(username: username, password: password)
+            .password(username: username, password: password)
         }
     }
 
@@ -49,7 +49,7 @@ actor SFTPSession: SFTPSessionProtocol {
         logInfo("Connecting to \(username)@\(host):\(port) with in-app private key", category: .sftp)
         try await establishConnection(host: host, port: port, authLabel: "in-app private key") {
             let nioPrivateKey = try SSHKeyParser.parsePrivateKey(from: privateKeyContent, passphrase: passphrase)
-            return SSHKeyUserAuthDelegate(username: username, privateKey: nioPrivateKey)
+            return .privateKey(username: username, key: nioPrivateKey)
         }
     }
 
@@ -57,18 +57,18 @@ actor SFTPSession: SFTPSessionProtocol {
         host: String,
         port: Int,
         authLabel: String,
-        makeAuthDelegate: () throws -> any NIOSSHClientUserAuthenticationDelegate
+        makeAuthentication: () throws -> SSHClientAuthentication
     ) async throws {
         let normalizedHost = (host.lowercased() == "localhost") ? "127.0.0.1" : host
         let conn = SSHConnection()
         self.connection = conn
 
         do {
-            let userAuth = try makeAuthDelegate()
+            let authentication = try makeAuthentication()
             let sftpClient = try await conn.connect(
                 host: normalizedHost,
                 port: port,
-                userAuthDelegate: userAuth
+                authentication: authentication
             )
 
             self.client = sftpClient

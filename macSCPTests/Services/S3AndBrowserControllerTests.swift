@@ -8,6 +8,7 @@
 
 import AWSS3
 import XCTest
+import os
 @testable import macSCP
 
 @MainActor
@@ -237,8 +238,7 @@ final class S3AndBrowserControllerTests: XCTestCase {
         let tracker = BatchProgressTracker(batchId: UUID(), totalFiles: 1, totalBytes: 50)
         let mockRepo = MockFileRepository()
 
-        var observedTypes: [TransferType] = []
-        let lock = NSLock()
+        let observedTypes = OSAllocatedUnfairLock(initialState: [TransferType]())
 
         _ = await coordinator.executeBatch(
             items: [item],
@@ -253,15 +253,16 @@ final class S3AndBrowserControllerTests: XCTestCase {
                 return nil
             },
             onUpdate: { snapshot in
-                lock.lock()
-                for t in snapshot.activeTransfers.values { observedTypes.append(t.transferType) }
-                for t in snapshot.recentTransfers { observedTypes.append(t.transferType) }
-                lock.unlock()
+                observedTypes.withLock { types in
+                    types.append(contentsOf: snapshot.activeTransfers.values.map(\.transferType))
+                    types.append(contentsOf: snapshot.recentTransfers.map(\.transferType))
+                }
             }
         )
 
-        XCTAssertFalse(observedTypes.isEmpty)
-        XCTAssertTrue(observedTypes.allSatisfy { $0 == .download })
+        let transferTypes = observedTypes.withLock { $0 }
+        XCTAssertFalse(transferTypes.isEmpty)
+        XCTAssertTrue(transferTypes.allSatisfy { $0 == .download })
     }
 
     // MARK: - AppLockManager Auth Flow Tests

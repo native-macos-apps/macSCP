@@ -109,8 +109,9 @@ final class ConnectionRepository: ConnectionRepositoryProtocol, @unchecked Senda
     @MainActor
     func update(_ connection: Connection) async throws {
         let context = dataStore.modelContext
+        let id = connection.id
         let descriptor = FetchDescriptor<ConnectionEntity>(
-            predicate: #Predicate<ConnectionEntity> { $0.id == connection.id }
+            predicate: #Predicate<ConnectionEntity> { $0.id == id }
         )
 
         do {

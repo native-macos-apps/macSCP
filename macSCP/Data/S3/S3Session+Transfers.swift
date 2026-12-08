@@ -182,7 +182,8 @@ extension S3Session {
 
         let activeTracker = CumulativeTransferTracker(progress: progress)
 
-        for case let fileURL as URL in enumerator {
+        while let entry = enumerator.nextObject() {
+            guard let fileURL = entry as? URL else { continue }
             try Task.checkCancellation()
 
             let resourceValues = try fileURL.resourceValues(forKeys: [.isDirectoryKey])

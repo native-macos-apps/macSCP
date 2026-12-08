@@ -16,11 +16,19 @@ struct DraggedItemPayload: Codable {
     let file: RemoteFile
 }
 
-final class MacSCPFilePromiseProvider: NSFilePromiseProvider {
-    var payloadData: Data?
-    var localURL: URL?
+nonisolated final class MacSCPFilePromiseProvider: NSFilePromiseProvider {
+    private nonisolated let payloadData: Data?
+    private nonisolated let localURL: URL?
 
-    override func writableTypes(for pasteboard: NSPasteboard) -> [NSPasteboard.PasteboardType] {
+    init(fileType: String, delegate: NSFilePromiseProviderDelegate, payloadData: Data?, localURL: URL?) {
+        self.payloadData = payloadData
+        self.localURL = localURL
+        super.init()
+        self.fileType = fileType
+        self.delegate = delegate
+    }
+
+    nonisolated override func writableTypes(for pasteboard: NSPasteboard) -> [NSPasteboard.PasteboardType] {
         var types = super.writableTypes(for: pasteboard)
         types.append(NativeFileTableView.macSCPDragType)
         if localURL != nil {
@@ -29,7 +37,7 @@ final class MacSCPFilePromiseProvider: NSFilePromiseProvider {
         return types
     }
 
-    override func pasteboardPropertyList(forType type: NSPasteboard.PasteboardType) -> Any? {
+    nonisolated override func pasteboardPropertyList(forType type: NSPasteboard.PasteboardType) -> Any? {
         if type == NativeFileTableView.macSCPDragType {
             return payloadData
         }
@@ -52,19 +60,17 @@ extension NativeFileTableView.Coordinator: NSFilePromiseProviderDelegate {
         let file = n.file
 
         let utType = file.isDirectory ? UTType.folder.identifier : UTType.data.identifier
-        let provider = MacSCPFilePromiseProvider(fileType: utType, delegate: self)
-        provider.userInfo = ["file": file]
-
         let payload = DraggedItemPayload(
             sourcePosition: panePosition?.rawValue ?? "",
             file: file
         )
-        provider.payloadData = try? JSONEncoder().encode(payload)
-
-        if viewModel.isLocal {
-            provider.localURL = URL(fileURLWithPath: file.path)
-        }
-
+        let provider = MacSCPFilePromiseProvider(
+            fileType: utType,
+            delegate: self,
+            payloadData: try? JSONEncoder().encode(payload),
+            localURL: viewModel.isLocal ? URL(fileURLWithPath: file.path) : nil
+        )
+        provider.userInfo = ["file": file]
         return provider
     }
 

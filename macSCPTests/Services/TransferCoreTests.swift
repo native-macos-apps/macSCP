@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import os
 @testable import macSCP
 
 final class TransferCoreTests: XCTestCase {
@@ -58,25 +59,26 @@ final class TransferCoreTests: XCTestCase {
 
     // MARK: - RemoteDirectoryManager Tests
 
-    private final class RecordingDirectoryRepository: FileRepositoryProtocol, @unchecked Sendable {
-        private let lock = NSLock()
-        private(set) var createdOrder: [String] = []
-        var failPaths: Set<String> = []
-        var alreadyExistsPaths: Set<String> = []
+    nonisolated private final class RecordingDirectoryRepository: FileRepositoryProtocol {
+        private let paths = OSAllocatedUnfairLock(initialState: [String]())
+        private let failPaths: Set<String>
+        private let alreadyExistsPaths: Set<String>
+
+        init(failPaths: Set<String> = [], alreadyExistsPaths: Set<String> = []) {
+            self.failPaths = failPaths
+            self.alreadyExistsPaths = alreadyExistsPaths
+        }
+
+        var createdOrder: [String] { paths.withLock { $0 } }
 
         func listFiles(at path: String) async throws -> [RemoteFile] { [] }
         func getFileInfo(at path: String) async throws -> RemoteFile { throw AppError.fileNotFound }
         func createDirectory(at path: String) async throws {
-            lock.lock()
-            createdOrder.append(path)
-            let shouldFail = failPaths.contains(path)
-            let alreadyExists = alreadyExistsPaths.contains(path)
-            lock.unlock()
-
-            if shouldFail {
+            paths.withLock { $0.append(path) }
+            if failPaths.contains(path) {
                 throw AppError.permissionDenied
             }
-            if alreadyExists {
+            if alreadyExistsPaths.contains(path) {
                 throw NSError(domain: "test", code: 17, userInfo: [NSLocalizedDescriptionKey: "File exists"])
             }
         }
@@ -97,8 +99,7 @@ final class TransferCoreTests: XCTestCase {
     }
 
     func testRemoteDirectoryManager_DepthOrderingDeduplicationAndAlreadyExists() async {
-        let repo = RecordingDirectoryRepository()
-        repo.alreadyExistsPaths = ["/root/a"]
+        let repo = RecordingDirectoryRepository(alreadyExistsPaths: ["/root/a"])
         let manager = RemoteDirectoryManager(repository: repo, maxConcurrency: 2)
 
         let errors = await manager.createDirectories([
@@ -113,8 +114,7 @@ final class TransferCoreTests: XCTestCase {
     }
 
     func testRemoteDirectoryManager_ParentFailureBlocksChildren() async {
-        let repo = RecordingDirectoryRepository()
-        repo.failPaths = ["/root/blocked"]
+        let repo = RecordingDirectoryRepository(failPaths: ["/root/blocked"])
         let manager = RemoteDirectoryManager(repository: repo, maxConcurrency: 2)
 
         let errors = await manager.createDirectories([

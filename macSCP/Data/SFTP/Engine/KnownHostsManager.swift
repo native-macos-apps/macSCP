@@ -16,7 +16,7 @@ enum HostKeyVerificationResult: Sendable {
     case hostKeyMismatch(expectedFingerprint: String, actualFingerprint: String)
 }
 
-final class KnownHostsManager: @unchecked Sendable {
+nonisolated final class KnownHostsManager: @unchecked Sendable {
     static let shared = KnownHostsManager()
     private let storageKey: String
     private let userDefaults: UserDefaults

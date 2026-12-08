@@ -7,18 +7,21 @@
 
 import XCTest
 
+@MainActor
 final class BrowserFlowUITests: XCTestCase {
     var app: XCUIApplication!
 
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchArguments = ["--uitesting"]
-        app.launch()
+    override func setUp() async throws {
+        await MainActor.run {
+            continueAfterFailure = false
+            app = XCUIApplication()
+            app.launchArguments = ["--uitesting"]
+            app.launch()
+        }
     }
 
-    override func tearDownWithError() throws {
-        app = nil
+    override func tearDown() async throws {
+        await MainActor.run { app = nil }
     }
 
     // MARK: - Helper

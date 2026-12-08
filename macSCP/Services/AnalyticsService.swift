@@ -10,7 +10,7 @@ import Foundation
 enum AnalyticsService {
     // MARK: - Storage Keys
 
-    private enum StorageKey {
+    nonisolated private enum StorageKey {
         static let anonymousUserId = "com.macSCP.anonymousUserId"
         static let sessionCount = "com.macSCP.sessionCount"
         static let firstLaunchDate = "com.macSCP.firstLaunchDate"
@@ -54,7 +54,7 @@ enum AnalyticsService {
 
     // MARK: - Cumulative Stats
 
-    nonisolated(unsafe) private static let statsLock = NSLock()
+    nonisolated private static let statsLock = NSLock()
 
     nonisolated private(set) static var totalConnectionsCreated: Int {
         get {
@@ -110,11 +110,11 @@ enum AnalyticsService {
 
     // MARK: - Core Tracking
 
-    static func track(_ event: Event) {
+    nonisolated static func track(_ event: Event) {
         logDebug("[Analytics] \(event.rawValue)", category: .app)
     }
 
-    static func track(_ event: Event, with parameters: [String: String]) {
+    nonisolated static func track(_ event: Event, with parameters: [String: String]) {
         logDebug("[Analytics] \(event.rawValue) - parameters: \(parameters)", category: .app)
     }
 
@@ -242,7 +242,7 @@ enum AnalyticsService {
 
     // MARK: - Helpers
 
-    private static func sizeCategory(for bytes: Int64) -> String {
+    nonisolated private static func sizeCategory(for bytes: Int64) -> String {
         switch bytes {
         case 0..<1024:
             return "tiny_under_1kb"
@@ -261,7 +261,7 @@ enum AnalyticsService {
 
     // MARK: - Events
 
-    enum Event: String {
+    nonisolated enum Event: String, Sendable {
         // App lifecycle
         case appLaunched = "app_launched"
 

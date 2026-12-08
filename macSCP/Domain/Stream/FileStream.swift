@@ -8,7 +8,7 @@
 import Foundation
 
 /// Protocol for reading file chunks sequentially with backpressure
-protocol FileStreamReader: Sendable {
+nonisolated protocol FileStreamReader: Sendable {
     /// Reads the next available chunk of data.
     /// Returns `nil` when end-of-file (EOF) is reached.
     func readNextChunk() async throws -> Data?

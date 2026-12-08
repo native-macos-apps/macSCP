@@ -8,7 +8,7 @@
 import Foundation
 
 /// Represents the progress of a file transfer operation
-struct TransferProgress: Identifiable, Sendable {
+nonisolated struct TransferProgress: Identifiable, Sendable {
     let id: UUID
     let fileName: String
     let localURL: URL?
@@ -101,7 +101,7 @@ struct TransferProgress: Identifiable, Sendable {
 }
 
 /// Status of a transfer operation
-enum TransferStatus: Sendable {
+nonisolated enum TransferStatus: Sendable {
     case pending
     case inProgress
     case completed
@@ -110,7 +110,7 @@ enum TransferStatus: Sendable {
 }
 
 /// Type of transfer
-enum TransferType: Sendable {
+nonisolated enum TransferType: Sendable {
     case upload
     case download
 }
@@ -119,7 +119,7 @@ enum TransferType: Sendable {
 typealias TransferProgressHandler = @Sendable (_ bytesTransferred: Int64) -> Void
 
 /// Thread-safe tracker to accumulate progress across multiple files in a recursive directory transfer
-final class CumulativeTransferTracker: @unchecked Sendable {
+nonisolated final class CumulativeTransferTracker: @unchecked Sendable {
     private let lock = NSLock()
     private var baseOffset: Int64 = 0
     private var currentFileBytes: Int64 = 0

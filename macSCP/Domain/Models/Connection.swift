@@ -10,7 +10,7 @@ import CoreTransferable
 import UniformTypeIdentifiers
 
 extension UTType {
-    static let connection = UTType(exportedAs: "com.macnev2013.macSCP.connection")
+    nonisolated static let connection = UTType(exportedAs: "com.macnev2013.macSCP.connection")
 }
 
 struct Connection: Identifiable, Hashable, Sendable, Codable, Transferable {

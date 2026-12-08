@@ -10,7 +10,7 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 | [TD-002](#td-002) | Scheme build local chưa được Git theo dõi | P2 | Đang mở |
 | [TD-003](#td-003) | Build local khởi tạo Xcode hai lần cho mỗi lượt | P2 | Đang mở |
 | [TD-004](#td-004) | Khôi phục sau khi app dừng giữa hai lần ghi | P2 | Đang mở |
-| [TD-005](#td-005) | Swift 6 cho toàn bộ target | P2 | Đang mở |
+| [TD-005](#td-005) | Swift 6 cho toàn bộ target | P2 | Đã xử lý · 2026-12-08 |
 | [TD-006](#td-006) | Đơn giản hóa AnalyticsService | P2 | Đang mở |
 | [TD-007](#td-007) | Danh sách file cấp cao nhất trong snapshot cuối | P2 | Đang mở |
 | [TD-008](#td-008) | Thêm mock ở lớp AWS SDK cho S3Session | P2 | Tạm hoãn |
@@ -44,6 +44,9 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 | [TD-036](#td-036) | Thiếu nhất quán và xử lý lỗi mong manh | P1 | Đã xử lý · 2026-11-26 |
 | [TD-037](#td-037) | File cá nhân của Xcode bị track trong Git | P2 | Đã xử lý · 2026-11-26 |
 | [TD-038](#td-038) | Khoảng trống kiểm thử ở tầng ViewModel, Service và Repository | P2 | Đã xử lý · 2026-11-26 |
+| [TD-039](#td-039) | Fallback icon dùng API AppKit đã deprecated | P2 | Đang mở |
+| [TD-040](#td-040) | Hai test Browser chưa xác nhận hành vi cần kiểm tra | P2 | Đang mở |
+| [TD-041](#td-041) | Unit test phụ thuộc quyền truy cập thư mục home | P2 | Đang mở |
 
 ## Chi tiết từng khoản
 
@@ -85,9 +88,11 @@ Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. 
 
 **Swift 6 cho toàn bộ target**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-12-08
 
-[S3Session.swift:19,48](../macSCP/Data/S3/S3Session.swift#L19), [TransferCoreTests.swift:70–74](../macSCPTests/Services/TransferCoreTests.swift#L70-L74). Build Swift 5 vẫn cảnh báo về actor isolation và API khóa đồng bộ trong phần mã cũ ngoài scanner. Đề xuất chuyển từng module, khai báo isolation phù hợp và thay chỗ khóa đồng bộ trong hàm async bằng thao tác scoped.
+- **Vấn đề.** Build Swift 5 báo cảnh báo về actor isolation trong session S3 và thao tác khóa đồng bộ trong test async. [S3Session.swift](../macSCP/Data/S3/S3Session.swift#L19) · [TransferCoreTests.swift](../macSCPTests/Services/TransferCoreTests.swift#L60-L85)
+- **Đã xử lý.** Bật Swift 6 cho `macSCP`, `macSCPTests` và `macSCPUITests` trong Debug, Release và Local. Giữ `MainActor` mặc định cho app, khai báo các kiểu dữ liệu dùng chung là `nonisolated`, bảo vệ bộ đếm tiến độ và fixture bằng khóa theo phạm vi, giữ `NIOSSHHandler` trên event loop và dọn tài nguyên AppKit trên `MainActor`. [Cấu hình Xcode](../macSCP.xcodeproj/project.pbxproj#L534-L538) · [SSHConnection.swift](../macSCP/Data/SFTP/Engine/SSHConnection.swift#L113-L158)
+- **Xác minh.** Xcode 27.2 tạo archive Release universal `arm64` / `x86_64` với deployment target macOS 15.0. Hai target test biên dịch bằng Swift 6 và `macSCPTests` đạt 196/196. Lượt chạy unit test dùng thư mục khởi động trống chỉ trong checkout thử để tránh kẹt khi đọc thư mục home. Chưa chạy UI test. [TD-041](#td-041) theo dõi việc cách ly thư mục khởi động của unit test.
 
 ### TD-006
 
@@ -240,7 +245,7 @@ Hai workflow bỏ `-skipPackagePluginValidation` và dùng [script phê duyệt]
 
 **Ưu tiên** P2 · **Trạng thái** Đã xử lý · 2026-11-27
 
-- **Vị trí lúc review.** [StreamingFileScanner.swift:96–106](../macSCP/Services/TransferCoordinator/StreamingFileScanner.swift#L96-L106), [project.pbxproj:541](../macSCP.xcodeproj/project.pbxproj#L541). Swift compiler cảnh báo `DirectoryEnumerator.makeIterator` không dùng được từ ngữ cảnh async và sẽ là lỗi khi chuyển sang Swift 6 language mode. Target hiện dùng Swift 5 language mode.
+- **Vị trí lúc review.** [StreamingFileScanner.swift:96–106](../macSCP/Services/TransferCoordinator/StreamingFileScanner.swift#L96-L106), [project.pbxproj:541](../macSCP.xcodeproj/project.pbxproj#L541). Swift compiler cảnh báo `DirectoryEnumerator.makeIterator` không dùng được từ ngữ cảnh async và sẽ là lỗi khi chuyển sang Swift 6 language mode. Target dùng Swift 5 language mode tại thời điểm review.
 - **Đã xử lý — 2026-11-27.** Vòng duyệt đồng bộ chạy trong tác vụ nền. Scanner và các kiểu dữ liệu truyền qua actor qua kiểm tra kiểu với Swift 6 và MainActor default isolation.
 
 ### TD-023
@@ -403,6 +408,30 @@ Các phần còn tồn đọng được theo dõi tại [TD-006](#td-006) và [T
 * **Độ phủ Unit Tests:** Đã bổ sung unit tests cho `SSHKeyParser`, `KnownHostsManager`, `TransferRetryPolicy`, `StreamingFileScanner`, `RemoteDirectoryManager`, `S3PathResolver`, `S3ErrorMapper`, `BrowserQuickLookController`, `FileTransferManager`, `AppLockManager`, `FileTypeService`, `ConnectionRepository`, `FolderRepository`, `LocalFileRepository`, `SFTPMessages`, `SFTPFileAttributes`, `SFTPClient`, `SFTPTransferEngine`, và `SFTPSession` (tổng **176/176** unit tests pass).
 
 - Các mốc mở rộng bộ kiểm thử ngày 2026-11-26 đạt 155/155 rồi 176/176. Đợt bổ sung kiểm thử sâu SFTP, Local và SwiftData đi cùng việc tách các điểm nóng trong [TD-030](#td-030). [Kế hoạch xử lý P2](plans/2026112604-deferred-p2-remediation.md)
+
+### TD-039
+
+**Fallback icon dùng API AppKit đã deprecated**
+
+**Ưu tiên** P2 · **Trạng thái** Đang mở
+
+Khi không ánh xạ được phần mở rộng sang `UTType`, `FileTypeService` gọi `NSWorkspace.icon(forFileType:)`, API đã deprecated từ macOS 12. Chọn fallback qua `icon(for:)` và xác nhận icon cho các phần mở rộng chưa đăng ký. [FileTypeService.swift](../macSCP/Services/FileTypeService.swift#L33-L43)
+
+### TD-040
+
+**Hai test Browser chưa xác nhận hành vi cần kiểm tra**
+
+**Ưu tiên** P2 · **Trạng thái** Đang mở
+
+Unit test lỗi kết nối chưa gọi `connect()` và chỉ kiểm tra trạng thái chưa kết nối ban đầu. UI test `Cmd+N` lấy sheet nhưng assertion luôn đúng. Cho mock kết nối trả lỗi rồi kiểm tra trạng thái lỗi của ViewModel, đồng thời xác nhận sheet xuất hiện sau phím tắt. [FileBrowserViewModelTests.swift](../macSCPTests/Features/FileBrowserViewModelTests.swift#L67-L82) · [BrowserFlowUITests.swift](../macSCPUITests/BrowserFlowUITests.swift#L81-L89)
+
+### TD-041
+
+**Unit test phụ thuộc quyền truy cập thư mục home**
+
+**Ưu tiên** P2 · **Trạng thái** Đang mở
+
+App host của `macSCPTests` mở pane Local lúc khởi động, và test mở pane thứ hai cũng dùng thư mục home thật. Trên máy kiểm tra, lời gọi đọc thuộc tính tệp chặn tại `getxattr` và bộ test không tiếp tục. Dùng thư mục fixture cho pane Local khi chạy unit test để tách bộ test khỏi quyền và nội dung thư mục cá nhân. [DependencyContainer.swift](../macSCP/App/DependencyContainer.swift#L150-L160) · [CommanderViewModel.swift](../macSCP/Features/Commander/CommanderViewModel.swift#L219-L237)
 
 ## Lịch sử kiểm chứng
 

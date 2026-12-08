@@ -8,21 +8,21 @@
 import XCTest
 import CryptoKit
 import NIOCore
-import NIOPosix
 import NIOEmbedded
 import NIOSSH
 @testable import macSCP
 
+@MainActor
 final class SSHKeyStorageServiceTests: XCTestCase {
     private let testKeyName = "Test-Ed25519-Key"
     private var createdKeyId: UUID?
 
-    override func tearDown() {
+    override func tearDown() async throws {
         if let keyId = createdKeyId {
             try? SSHKeyStorageService.shared.deleteKey(id: keyId)
             createdKeyId = nil
         }
-        super.tearDown()
+        try await super.tearDown()
     }
 
     func testSSHKeyParser_InspectEd25519Key() throws {
@@ -68,18 +68,13 @@ final class SSHKeyStorageServiceTests: XCTestCase {
     }
 
     func testSFTPChannelHandler_SubsystemSuccess() async throws {
-        let eventLoopGroup = MultiThreadedEventLoopGroup(numberOfThreads: 1)
-        defer { try? eventLoopGroup.syncShutdownGracefully() }
-
         let handler = SFTPChannelHandler()
-        let eventLoop = eventLoopGroup.next()
-        let promise = eventLoop.makePromise(of: Void.self)
+        let channel = EmbeddedChannel(handler: handler)
+        defer { _ = try? channel.finish() }
+        let promise = channel.eventLoop.makePromise(of: Void.self)
         handler.setSubsystemPromise(promise)
 
         // Simulate ChannelSuccessEvent
-        let channel = EmbeddedChannel(handler: handler)
-        defer { _ = try? channel.finish() }
-
         channel.pipeline.fireUserInboundEventTriggered(ChannelSuccessEvent())
 
         // The promise should succeed
@@ -87,16 +82,11 @@ final class SSHKeyStorageServiceTests: XCTestCase {
     }
 
     func testSFTPChannelHandler_SubsystemFailure() async throws {
-        let eventLoopGroup = MultiThreadedEventLoopGroup(numberOfThreads: 1)
-        defer { try? eventLoopGroup.syncShutdownGracefully() }
-
         let handler = SFTPChannelHandler()
-        let eventLoop = eventLoopGroup.next()
-        let promise = eventLoop.makePromise(of: Void.self)
-        handler.setSubsystemPromise(promise)
-
         let channel = EmbeddedChannel(handler: handler)
         defer { _ = try? channel.finish() }
+        let promise = channel.eventLoop.makePromise(of: Void.self)
+        handler.setSubsystemPromise(promise)
 
         // Simulate ChannelFailureEvent
         channel.pipeline.fireUserInboundEventTriggered(ChannelFailureEvent())

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct TransferRetryPolicy: Sendable {
+nonisolated struct TransferRetryPolicy: Sendable {
     let maxRetries: Int
     let initialDelay: TimeInterval
     let maxDelay: TimeInterval

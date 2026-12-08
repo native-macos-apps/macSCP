@@ -8,7 +8,7 @@
 import AWSS3
 import Foundation
 
-enum S3ErrorMapper {
+nonisolated enum S3ErrorMapper {
     static func mapConnectionError(_ error: Error) -> AppError {
         if let appError = error as? AppError {
             return appError

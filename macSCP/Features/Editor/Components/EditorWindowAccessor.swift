@@ -107,21 +107,29 @@ struct EditorWindowAccessor: NSViewRepresentable {
             return false
         }
 
-        override func responds(to aSelector: Selector!) -> Bool {
+        nonisolated override func responds(to aSelector: Selector!) -> Bool {
             if aSelector == #selector(windowShouldClose(_:)) {
                 return true
             }
             if super.responds(to: aSelector) {
                 return true
             }
-            return previousDelegate?.responds(to: aSelector) ?? false
+            guard Thread.isMainThread else { return false }
+            return MainActor.assumeIsolated {
+                previousDelegate?.responds(to: aSelector) ?? false
+            }
         }
 
-        override func forwardingTarget(for aSelector: Selector!) -> Any? {
-            if let prev = previousDelegate, prev.responds(to: aSelector) {
-                return prev
+        nonisolated override func forwardingTarget(for aSelector: Selector!) -> Any? {
+            guard Thread.isMainThread else { return super.forwardingTarget(for: aSelector) }
+            // Objective-C asks synchronously for the forwarding target on the main thread.
+            nonisolated(unsafe) var target: NSWindowDelegate?
+            MainActor.assumeIsolated {
+                if let previousDelegate, previousDelegate.responds(to: aSelector) {
+                    target = previousDelegate
+                }
             }
-            return super.forwardingTarget(for: aSelector)
+            return target ?? super.forwardingTarget(for: aSelector)
         }
     }
 }

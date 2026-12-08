@@ -8,16 +8,18 @@
 import Foundation
 import NIOCore
 
-private final class SFTPClientState: @unchecked Sendable {
+nonisolated private final class SFTPClientState: @unchecked Sendable {
     private let lock = NSLock()
-    private(set) var isClosed = false
+    private var closed = false
     private var pendingRequests: [UInt32: CheckedContinuation<SFTPResponse, Error>] = [:]
     private var initContinuation: CheckedContinuation<SFTPResponse, Error>?
+
+    var isClosed: Bool { lock.withLock { closed } }
 
     func registerInit(continuation: CheckedContinuation<SFTPResponse, Error>) throws {
         lock.lock()
         defer { lock.unlock() }
-        guard !isClosed else {
+        guard !closed else {
             throw SFTPClientError.connectionClosed
         }
         self.initContinuation = continuation
@@ -26,7 +28,7 @@ private final class SFTPClientState: @unchecked Sendable {
     func registerRequest(id: UInt32, continuation: CheckedContinuation<SFTPResponse, Error>) throws {
         lock.lock()
         defer { lock.unlock() }
-        guard !isClosed else {
+        guard !closed else {
             throw SFTPClientError.connectionClosed
         }
         pendingRequests[id] = continuation
@@ -73,11 +75,11 @@ private final class SFTPClientState: @unchecked Sendable {
 
     func close(error: Error?) {
         lock.lock()
-        guard !isClosed else {
+        guard !closed else {
             lock.unlock()
             return
         }
-        isClosed = true
+        closed = true
         let finalError = error ?? SFTPClientError.connectionClosed
         let cont = initContinuation
         initContinuation = nil

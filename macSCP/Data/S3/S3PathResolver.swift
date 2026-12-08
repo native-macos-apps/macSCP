@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct S3PathResolver: Sendable {
+nonisolated struct S3PathResolver: Sendable {
     let configuredBucketName: String
     let regionName: String
     let endpointURL: URL?

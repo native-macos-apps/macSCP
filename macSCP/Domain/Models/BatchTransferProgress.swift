@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct BatchTransferProgress: Identifiable, Sendable {
+nonisolated struct BatchTransferProgress: Identifiable, Sendable {
     let id: UUID
     var title: String
     var totalFiles: Int
@@ -117,7 +117,7 @@ struct BatchTransferProgress: Identifiable, Sendable {
 
 /// Bundled batch progress snapshot dispatched to @MainActor at rate-limited intervals (~10fps / 0.1s).
 /// Contains the atomic snapshot of active and recently completed transfers.
-struct BatchProgressSnapshot: Sendable {
+nonisolated struct BatchProgressSnapshot: Sendable {
     let batchId: UUID
     let sequence: UInt64
     let isFinal: Bool
@@ -174,15 +174,27 @@ struct BatchProgressSnapshot: Sendable {
 
 /// Thread-safe tracker that aggregates transfer progress across parallel streams
 /// and throttles UI dispatches to keep the MainActor and SwiftUI rendering fluid (100ms / 10fps).
-final class BatchProgressTracker: @unchecked Sendable {
+nonisolated final class BatchProgressTracker: @unchecked Sendable {
+    private struct Counts {
+        var totalFiles: Int
+        var totalBytes: Int64
+        var completedFiles = 0
+        var failedFiles = 0
+        var cancelledFiles = 0
+        var completedBytes: Int64 = 0
+
+        var processedFiles: Int { completedFiles + failedFiles + cancelledFiles }
+    }
+
     private let lock = NSLock()
     let batchId: UUID
-    private(set) var totalFiles: Int
-    private(set) var totalBytes: Int64
-    private(set) var completedFiles: Int = 0
-    private(set) var failedFiles: Int = 0
-    private(set) var cancelledFiles: Int = 0
-    private(set) var completedBytes: Int64 = 0
+    private var counts: Counts
+    var totalFiles: Int { lock.withLock { counts.totalFiles } }
+    var totalBytes: Int64 { lock.withLock { counts.totalBytes } }
+    var completedFiles: Int { lock.withLock { counts.completedFiles } }
+    var failedFiles: Int { lock.withLock { counts.failedFiles } }
+    var cancelledFiles: Int { lock.withLock { counts.cancelledFiles } }
+    var completedBytes: Int64 { lock.withLock { counts.completedBytes } }
     private var sequenceNumber: UInt64 = 0
 
     private var activeTransfers: [UUID: TransferProgress] = [:]
@@ -206,8 +218,7 @@ final class BatchProgressTracker: @unchecked Sendable {
 
     init(batchId: UUID = UUID(), totalFiles: Int, totalBytes: Int64, initialRecent: [TransferProgress] = []) {
         self.batchId = batchId
-        self.totalFiles = totalFiles
-        self.totalBytes = totalBytes
+        self.counts = Counts(totalFiles: totalFiles, totalBytes: totalBytes)
         self.recentTransfers = initialRecent
     }
 
@@ -215,16 +226,16 @@ final class BatchProgressTracker: @unchecked Sendable {
     func updateTotals(additionalFiles: Int, additionalBytes: Int64) {
         lock.lock()
         defer { lock.unlock() }
-        totalFiles += additionalFiles
-        totalBytes += additionalBytes
+        counts.totalFiles += additionalFiles
+        counts.totalBytes += additionalBytes
     }
 
     /// Sets the final known total count & bytes after streaming discovery completes
     func setFinalTotals(totalFiles: Int, totalBytes: Int64) {
         lock.lock()
         defer { lock.unlock() }
-        self.totalFiles = totalFiles
-        self.totalBytes = totalBytes
+        counts.totalFiles = totalFiles
+        counts.totalBytes = totalBytes
     }
 
     /// Records a directory creation error
@@ -244,7 +255,7 @@ final class BatchProgressTracker: @unchecked Sendable {
 
         if isCancelled || cancelledTransferIds.contains(transfer.id) {
             cancelledTransferIds.insert(transfer.id)
-            cancelledFiles += 1
+            counts.cancelledFiles += 1
             var cancelled = transfer
             cancelled.status = .cancelled
             recentTransfers.insert(cancelled, at: 0)
@@ -294,14 +305,14 @@ final class BatchProgressTracker: @unchecked Sendable {
             }
         }
         cancellationHandlers.removeValue(forKey: id)
-        completedFiles += 1
-        completedBytes += totalBytes
+        counts.completedFiles += 1
+        counts.completedBytes += totalBytes
 
         if let topFile = topLevelFile {
             pendingTopLevelFiles.append(topFile)
         }
 
-        let isFinished = (completedFiles + failedFiles + cancelledFiles) >= totalFiles
+        let isFinished = counts.processedFiles >= counts.totalFiles
         return checkShouldUpdateUI(force: isFinished)
     }
 
@@ -325,13 +336,13 @@ final class BatchProgressTracker: @unchecked Sendable {
 
         if isCancelled {
             cancelledTransferIds.insert(id)
-            cancelledFiles += 1
+            counts.cancelledFiles += 1
             if var transfer = transferOpt {
                 transfer.status = .cancelled
                 recentTransfers.insert(transfer, at: 0)
             }
         } else {
-            failedFiles += 1
+            counts.failedFiles += 1
             if var transfer = transferOpt {
                 transfer.status = .failed
                 transfer.error = error?.localizedDescription
@@ -344,7 +355,7 @@ final class BatchProgressTracker: @unchecked Sendable {
             recentTransfers = Array(recentTransfers.prefix(30))
         }
 
-        let isFinished = (completedFiles + failedFiles + cancelledFiles) >= totalFiles
+        let isFinished = counts.processedFiles >= counts.totalFiles
         return checkShouldUpdateUI(force: isFinished)
     }
 
@@ -354,7 +365,7 @@ final class BatchProgressTracker: @unchecked Sendable {
         cancelledTransferIds.insert(id)
         let handler = cancellationHandlers.removeValue(forKey: id)
         if var transfer = activeTransfers.removeValue(forKey: id) {
-            cancelledFiles += 1
+            counts.cancelledFiles += 1
             transfer.status = .cancelled
             recentTransfers.insert(transfer, at: 0)
             if recentTransfers.count > 30 {
@@ -399,7 +410,7 @@ final class BatchProgressTracker: @unchecked Sendable {
         let now = CFAbsoluteTimeGetCurrent()
         if force || (now - lastUIUpdateTime) >= minUIUpdateInterval {
             lastUIUpdateTime = now
-            let isFinal = force && ((completedFiles + failedFiles + cancelledFiles) >= totalFiles)
+            let isFinal = force && counts.processedFiles >= counts.totalFiles
             return makeSnapshotLocked(isFinal: isFinal)
         }
         return nil
@@ -408,25 +419,24 @@ final class BatchProgressTracker: @unchecked Sendable {
     private func makeSnapshotLocked(isFinal: Bool) -> BatchProgressSnapshot {
         sequenceNumber += 1
         let activeBytesSum = activeTransfers.values.reduce(0) { $0 + $1.bytesTransferred }
-        let transferred = min(totalBytes, completedBytes + activeBytesSum)
+        let transferred = min(counts.totalBytes, counts.completedBytes + activeBytesSum)
         let topFiles = pendingTopLevelFiles
         pendingTopLevelFiles.removeAll(keepingCapacity: true)
 
-        let processedFiles = completedFiles + failedFiles + cancelledFiles
-        let queued = max(0, totalFiles - (processedFiles + activeTransfers.count))
+        let queued = max(0, counts.totalFiles - (counts.processedFiles + activeTransfers.count))
 
         return BatchProgressSnapshot(
             batchId: batchId,
             sequence: sequenceNumber,
             isFinal: isFinal,
-            completedFiles: completedFiles,
-            failedFiles: failedFiles,
-            cancelledFiles: cancelledFiles,
+            completedFiles: counts.completedFiles,
+            failedFiles: counts.failedFiles,
+            cancelledFiles: counts.cancelledFiles,
             queuedFiles: queued,
-            completedBytes: completedBytes,
-            totalFiles: totalFiles,
-            totalBytes: totalBytes,
-            transferredBytes: isFinal ? completedBytes : transferred,
+            completedBytes: counts.completedBytes,
+            totalFiles: counts.totalFiles,
+            totalBytes: counts.totalBytes,
+            transferredBytes: isFinal ? counts.completedBytes : transferred,
             activeTransfers: activeTransfers,
             recentTransfers: recentTransfers,
             failedTransfers: Array(allFailedTransfers.values),
@@ -446,12 +456,12 @@ final class BatchProgressTracker: @unchecked Sendable {
         for (_, var transfer) in activeTransfers {
             if batchCancelled {
                 transfer.status = .cancelled
-                cancelledFiles += 1
+                counts.cancelledFiles += 1
                 cancelledTransferIds.insert(transfer.id)
             } else {
                 transfer.status = .failed
                 transfer.error = transfer.error ?? "Transfer interrupted"
-                failedFiles += 1
+                counts.failedFiles += 1
                 allFailedTransfers[transfer.id] = transfer
             }
             recentTransfers.insert(transfer, at: 0)
@@ -471,7 +481,7 @@ final class BatchProgressTracker: @unchecked Sendable {
 
 /// Thread-safe rate limiter for single file transfers (downloads/uploads)
 /// to throttle progress callbacks to the UI thread (default: 0.1s / 10fps).
-final class SingleTransferThrottler: @unchecked Sendable {
+nonisolated final class SingleTransferThrottler: @unchecked Sendable {
     private let lock = NSLock()
     private var lastTime: CFAbsoluteTime = 0
     private let interval: CFAbsoluteTime

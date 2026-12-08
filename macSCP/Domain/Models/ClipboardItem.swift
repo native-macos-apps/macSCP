@@ -33,7 +33,7 @@ enum ClipboardOperation: String, Sendable {
     }
 }
 
-struct ClipboardItem: Identifiable, Sendable {
+nonisolated struct ClipboardItem: Identifiable, Sendable {
     let id: UUID
     let file: RemoteFile
     let operation: ClipboardOperation

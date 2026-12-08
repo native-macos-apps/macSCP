@@ -70,8 +70,9 @@ final class FolderRepository: FolderRepositoryProtocol, @unchecked Sendable {
     @MainActor
     func update(_ folder: Folder) async throws {
         let context = dataStore.modelContext
+        let id = folder.id
         let descriptor = FetchDescriptor<FolderEntity>(
-            predicate: #Predicate<FolderEntity> { $0.id == folder.id }
+            predicate: #Predicate<FolderEntity> { $0.id == id }
         )
 
         do {

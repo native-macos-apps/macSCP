@@ -11,6 +11,7 @@ import XCTest
 import NIOCore
 import NIOPosix
 import NIOFoundationCompat
+import os
 @preconcurrency import NIOSSH
 @testable import macSCP
 
@@ -30,12 +31,13 @@ private nonisolated final class InMemorySFTPOutboundHandler: ChannelOutboundHand
     }
 
     nonisolated func write(context: ChannelHandlerContext, data: NIOAny, promise: EventLoopPromise<Void>?) {
-        var packet = unwrapOutboundIn(data)
+        let buffer = unwrapOutboundIn(data)
         promise?.succeed(())
 
         let allocator = context.channel.allocator
         context.eventLoop.execute { [weak self] in
             guard let self else { return }
+            var packet = buffer
             guard let length = packet.readInteger(as: UInt32.self),
                   packet.readableBytes >= Int(length),
                   let typeRaw = packet.readInteger(as: UInt8.self),
@@ -616,7 +618,7 @@ final class SFTPEngineTests: XCTestCase {
         let largeLocal = tempDir.appendingPathComponent("large.bin")
         try largeData.write(to: largeLocal)
 
-        var uploadLastProgress: Int64 = 0
+        let uploadLastProgress = OSAllocatedUnfairLock(initialState: Int64(0))
         try await SFTPTransferEngine.upload(
             client: client,
             localURL: largeLocal,
@@ -624,13 +626,13 @@ final class SFTPEngineTests: XCTestCase {
             chunkSize: 1024,
             windowSize: 4
         ) { bytes in
-            uploadLastProgress = bytes
+            uploadLastProgress.withLock { $0 = bytes }
         }
-        XCTAssertEqual(uploadLastProgress, Int64(largeData.count))
+        XCTAssertEqual(uploadLastProgress.withLock { $0 }, Int64(largeData.count))
         XCTAssertEqual(fs.fileData(at: "/home/user/large.bin"), largeData)
 
         let largeOut = tempDir.appendingPathComponent("large_out.bin")
-        var downloadLastProgress: Int64 = 0
+        let downloadLastProgress = OSAllocatedUnfairLock(initialState: Int64(0))
         try await SFTPTransferEngine.download(
             client: client,
             remotePath: "/home/user/large.bin",
@@ -638,9 +640,9 @@ final class SFTPEngineTests: XCTestCase {
             chunkSize: 1024,
             windowSize: 4
         ) { bytes in
-            downloadLastProgress = bytes
+            downloadLastProgress.withLock { $0 = bytes }
         }
-        XCTAssertEqual(downloadLastProgress, Int64(largeData.count))
+        XCTAssertEqual(downloadLastProgress.withLock { $0 }, Int64(largeData.count))
         XCTAssertEqual(try Data(contentsOf: largeOut), largeData)
 
         // 4. Recursive directory upload & download
@@ -705,11 +707,11 @@ final class SFTPEngineTests: XCTestCase {
         // Stream write + stream read via SFTPStreamReader
         let streamPayload = Data(repeating: 0x5A, count: 100_000)
         let memReader = MemoryStreamReader(data: streamPayload, chunkSize: 16_384)
-        var lastWritten: Int64 = 0
+        let lastWritten = OSAllocatedUnfairLock(initialState: Int64(0))
         try await session.writeStream(from: memReader, to: "/home/user/work/streamed.bin", totalSize: Int64(streamPayload.count)) { bytes in
-            lastWritten = bytes
+            lastWritten.withLock { $0 = bytes }
         }
-        XCTAssertEqual(lastWritten, Int64(streamPayload.count))
+        XCTAssertEqual(lastWritten.withLock { $0 }, Int64(streamPayload.count))
 
         let sftpReader = try await session.openStreamReader(at: "/home/user/work/streamed.bin")
         var readBack = Data()

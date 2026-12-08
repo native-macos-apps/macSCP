@@ -2,7 +2,7 @@
 id: SPEC-03
 title: Native SFTP Engine & Bảo mật SSH
 status: active
-last_updated: 2026-11-26
+last_updated: 2026-12-08
 related_files:
   - MacSCP/Data/SFTP/SFTPSession.swift
   - MacSCP/Data/SFTP/SFTPSessionProtocol.swift
@@ -84,6 +84,7 @@ Cung cấp tầng kết nối SSHv2 & SFTP thuần Swift dựa trên **Apple `sw
 ---
 
 ## 6. Security, Concurrency & Invariants
+- `SSHConnection` tạo và truy cập `NIOSSHHandler` trên event loop của channel cha. Auth delegate được tạo trên cùng event loop, còn dữ liệu xác thực và request channel truyền qua ranh giới luồng dùng kiểu `Sendable`.
 - **RFC 4254 Handshake Invariant:** Không bao giờ gửi `SSH_FXP_INIT` trước khi nhận `ChannelSuccessEvent` cho `SubsystemRequest("sftp")`.
 - **Host Key Verification Invariant:** Luôn xác thực host key qua `KnownHostsManager`; không bao giờ bỏ qua xác thực host key trong production.
 - **Keychain Protection:** Private key luôn lưu với `kSecAttrAccessibleWhenUnlocked`.

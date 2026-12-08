@@ -28,11 +28,10 @@ actor SSHTerminalSession: SSHTerminalSessionProtocol {
         onClose: @escaping @Sendable (Int?, Error?) -> Void
     ) async throws {
         logInfo("Connecting SSH terminal to \(username)@\(host):\(port) with password", category: .sftp)
-        let userAuth = SimplePasswordDelegate(username: username, password: password)
         try await openShell(
             host: host,
             port: port,
-            userAuthDelegate: userAuth,
+            authentication: .password(username: username, password: password),
             cols: cols,
             rows: rows,
             onData: onData,
@@ -53,11 +52,10 @@ actor SSHTerminalSession: SSHTerminalSessionProtocol {
     ) async throws {
         logInfo("Connecting SSH terminal to \(username)@\(host):\(port) with in-app private key", category: .sftp)
         let nioPrivateKey = try SSHKeyParser.parsePrivateKey(from: privateKeyContent, passphrase: passphrase)
-        let userAuth = SSHKeyUserAuthDelegate(username: username, privateKey: nioPrivateKey)
         try await openShell(
             host: host,
             port: port,
-            userAuthDelegate: userAuth,
+            authentication: .privateKey(username: username, key: nioPrivateKey),
             cols: cols,
             rows: rows,
             onData: onData,
@@ -107,7 +105,7 @@ actor SSHTerminalSession: SSHTerminalSessionProtocol {
     private func openShell(
         host: String,
         port: Int,
-        userAuthDelegate: NIOSSHClientUserAuthenticationDelegate,
+        authentication: SSHClientAuthentication,
         cols: Int,
         rows: Int,
         onData: @escaping @Sendable ([UInt8]) -> Void,
@@ -123,7 +121,7 @@ actor SSHTerminalSession: SSHTerminalSessionProtocol {
             let channel = try await conn.connectShell(
                 host: normalizedHost,
                 port: port,
-                userAuthDelegate: userAuthDelegate,
+                authentication: authentication,
                 cols: cols,
                 rows: rows,
                 onData: onData,

@@ -85,6 +85,7 @@ Gồm 4 tab (`SettingsTab`):
 ---
 
 ## 6. Security, Concurrency & Invariants
+- `AppLockManager` dọn timer và observer AppKit trên `MainActor` khi giải phóng.
 - **Disable Guard Invariant:** Không bao giờ tắt `isBiometricLockEnabled` mà chưa xác thực thành công.
 - **Multi-Window Coverage Invariant:** Mọi Scene mới thêm vào `MacSCPApp` **bắt buộc** phải gắn `.appLockOverlay()` để không bị lộ dữ liệu khi app đang khóa.
 

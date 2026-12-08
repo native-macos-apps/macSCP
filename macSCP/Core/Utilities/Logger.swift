@@ -8,7 +8,7 @@
 import Foundation
 import os.log
 
-enum LogCategory: String {
+nonisolated enum LogCategory: String, Sendable {
     case app = "App"
     case sftp = "SFTP"
     case s3 = "S3"
@@ -20,7 +20,7 @@ enum LogCategory: String {
     case auth = "Auth"
 }
 
-enum LogLevel {
+nonisolated enum LogLevel: Sendable {
     case debug
     case info
     case warning
@@ -45,7 +45,7 @@ enum LogLevel {
     }
 }
 
-final class Logger: @unchecked Sendable {
+nonisolated final class Logger: Sendable {
     nonisolated static let shared = Logger()
 
     nonisolated private let subsystem: String

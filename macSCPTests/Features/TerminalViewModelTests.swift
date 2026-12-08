@@ -7,6 +7,7 @@
 
 import Observation
 import XCTest
+import os
 @testable import macSCP
 
 actor MockSSHTerminalSession: SSHTerminalSessionProtocol {
@@ -307,20 +308,20 @@ final class TerminalViewModelTests: XCTestCase {
         )
         let vm = TerminalViewModel(data: data, sessionFactory: { MockSSHTerminalSession() })
 
-        var invalidated = false
+        let invalidated = OSAllocatedUnfairLock(initialState: false)
         withObservationTracking {
             // Simulate SwiftTermRepresentable reading fontSize and binding callbacks during updateNSView
             _ = vm.fontSize
             vm.onOutput = { _ in }
             vm.onClearScreen = {}
         } onChange: {
-            invalidated = true
+            invalidated.withLock { $0 = true }
         }
 
         // Re-binding callbacks must NOT trigger @Observable invalidation (prevents infinite SwiftUI updateNSView loop)
         vm.onOutput = { _ in }
         vm.onClearScreen = {}
 
-        XCTAssertFalse(invalidated, "Binding onOutput/onClearScreen must be @ObservationIgnored and never invalidate SwiftUI views")
+        XCTAssertFalse(invalidated.withLock { $0 }, "Binding onOutput/onClearScreen must be @ObservationIgnored and never invalidate SwiftUI views")
     }
 }

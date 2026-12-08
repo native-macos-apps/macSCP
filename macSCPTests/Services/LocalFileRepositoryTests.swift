@@ -7,6 +7,7 @@
 //
 
 import XCTest
+import os
 @testable import macSCP
 
 @MainActor
@@ -91,26 +92,26 @@ final class LocalFileRepositoryTests: XCTestCase {
         try payload.write(to: srcURL)
 
         let uploadedPath = tempDir.appendingPathComponent("uploaded.bin").path
-        var uploadProgressBytes: Int64 = 0
+        let uploadProgressBytes = OSAllocatedUnfairLock(initialState: Int64(0))
         try await repo.upload(localURL: srcURL, to: uploadedPath) { bytes in
-            uploadProgressBytes = bytes
+            uploadProgressBytes.withLock { $0 = bytes }
         }
-        XCTAssertEqual(uploadProgressBytes, Int64(payload.count))
+        XCTAssertEqual(uploadProgressBytes.withLock { $0 }, Int64(payload.count))
 
         let downloadedURL = tempDir.appendingPathComponent("downloaded.bin")
-        var downloadProgressBytes: Int64 = 0
+        let downloadProgressBytes = OSAllocatedUnfairLock(initialState: Int64(0))
         try await repo.download(remotePath: uploadedPath, to: downloadedURL) { bytes in
-            downloadProgressBytes = bytes
+            downloadProgressBytes.withLock { $0 = bytes }
         }
-        XCTAssertEqual(downloadProgressBytes, Int64(payload.count))
+        XCTAssertEqual(downloadProgressBytes.withLock { $0 }, Int64(payload.count))
         XCTAssertEqual(try Data(contentsOf: downloadedURL), payload)
 
         // Stream reader + writeStream
         let reader = try await repo.openStreamReader(at: uploadedPath)
         let streamedPath = tempDir.appendingPathComponent("sub/streamed.bin").path
-        var progressEvents: [Int64] = []
+        let progressEvents = OSAllocatedUnfairLock(initialState: [Int64]())
         try await repo.writeStream(from: reader, to: streamedPath, totalSize: Int64(payload.count)) { bytes in
-            progressEvents.append(bytes)
+            progressEvents.withLock { $0.append(bytes) }
         }
         await reader.close()
 
@@ -119,8 +120,9 @@ final class LocalFileRepositoryTests: XCTestCase {
         let afterClose = try await reader.readNextChunk()
         XCTAssertNil(afterClose)
 
-        XCTAssertEqual(progressEvents.first, 0)
-        XCTAssertEqual(progressEvents.last, Int64(payload.count))
+        let observedProgress = progressEvents.withLock { $0 }
+        XCTAssertEqual(observedProgress.first, 0)
+        XCTAssertEqual(observedProgress.last, Int64(payload.count))
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: streamedPath)), payload)
     }
 
@@ -198,8 +200,7 @@ final class LocalFileRepositoryTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), ["new"])
     }
 
-    @MainActor
-    private final class FailingReader: FileStreamReader {
+    private actor FailingReader: FileStreamReader {
         private var yielded = false
         private let waitBeforeError: Bool
 
