@@ -2,7 +2,7 @@
 id: SPEC-00
 title: Kiến trúc Tổng thể MacSCP
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 related_files:
   - MacSCP/App/MacSCPApp.swift
   - MacSCP/App/DependencyContainer.swift
@@ -90,7 +90,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 
 ### Build trên GitHub Actions
 
-- Workflow unit tests và release dùng các phiên bản dependency đã ghi trong `Package.resolved`. Hai lệnh `xcodebuild test` và `xcodebuild archive` dùng `-skipPackagePluginValidation` để chạy build tool plugin của SwiftTerm trên runner không có hộp thoại phê duyệt.
+- Workflow unit tests và release dùng các phiên bản dependency đã ghi trong `Package.resolved`. Trước khi build, cả hai workflow ghi mục phê duyệt riêng cho `SwiftTermBuildInfoPlugin` vào `plugins.json` của SwiftPM. Nếu revision SwiftTerm khác fingerprint đã duyệt, job dừng trước khi build. `xcodebuild test` và `xcodebuild archive` vẫn bật xác thực build tool plugin.
 
 ---
 

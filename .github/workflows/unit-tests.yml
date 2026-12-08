@@ -14,12 +14,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Approve SwiftTerm build tool plugin
+        run: bash .github/scripts/approve-swiftterm-plugin.sh
       - name: Run unit tests
         run: |
           xcodebuild -version
           xcodebuild test \
             -onlyUsePackageVersionsFromResolvedFile \
-            -skipPackagePluginValidation \
             -project macSCP.xcodeproj \
             -scheme macSCP \
             -destination 'platform=macOS' \
