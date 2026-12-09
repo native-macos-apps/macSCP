@@ -194,16 +194,19 @@ To build from the Xcode app, follow these steps.
 
 ### Creating a DMG
 
-A build script is included to create a distributable DMG:
+Use the build script to create the same ad hoc-signed Release DMG as GitHub Actions. The version defaults to the closest Git tag and can be overridden with `MACSCP_VERSION`.
 
 ```bash
 ./create-dmg.sh
 ```
 
-This will:
-- Build the app in Release mode
-- Create a DMG installer
-- Sign the application (if configured)
+### Publishing a GitHub release
+
+The GitHub DMG contains an ad hoc-signed app and requires no paid Apple Developer account. macOS may show a Gatekeeper warning when opening a downloaded build. A new build can also require granting Desktop access again. [Apple’s instructions for opening a trusted, unnotarized app](https://support.apple.com/en-us/102445)
+
+Use **Run workflow** with a branch selected and download the `macSCP-test-dmg` artifact before tagging. Install the app, select Desktop in the Local pane, and save a test connection with a password. Quit and reopen the same app twice, then check Desktop access and verify the password is available when editing the connection.
+
+Set `SPARKLE_PRIVATE_KEY` to the EdDSA private key that matches `SUPublicEDKey` under **Settings → Secrets and variables → Actions**. The release workflow verifies the app signature and folder-access entitlements, signs the DMG for Sparkle, publishes it, and updates the appcast on version tags. [Release workflow](.github/workflows/release.yml)
 
 ## Architecture
 

@@ -53,6 +53,7 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 
 ### Flow 4: Duyệt Local File System trong App Sandbox (`LocalBookmarkService`)
 - Khi khởi động app, `MacSCPApp.init()` gọi `LocalBookmarkService.shared.restoreAccess()` để khôi phục Security-Scoped Bookmark đã cấp quyền trước đó (tự động refresh nếu bookmark bị stale).
+- Khi không có đường dẫn được chỉ định, ngăn Local mở thư mục có bookmark đã khôi phục. Nếu không khôi phục được quyền, ngăn Local dùng thư mục Home theo mặc định.
 - Nếu chưa có quyền truy cập thư mục cục bộ, hiển thị `LocalPermissionRequestView` để người dùng chọn thư mục qua `NSOpenPanel` và lưu bookmark (`saveBookmark(for:)`).
 
 ### Flow 5: Xem Thông tin Chi tiết (`FileInfoWindow`)

@@ -2,8 +2,9 @@
 id: SPEC-09
 title: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
 status: active
-last_updated: 2026-12-08
+last_updated: 2026-12-09
 related_files:
+  - .github/workflows/release.yml
   - MacSCP/Services/AppLockManager.swift
   - MacSCP/Services/BiometricAuthService.swift
   - MacSCP/Features/AppLock/AppLockView.swift
@@ -45,7 +46,9 @@ Gồm 4 tab (`SettingsTab`):
 ### Flow 3: Tự động Cập nhật (Sparkle)
 - `MacSCPApp` khởi tạo `SPUStandardUpdaterController(startingUpdater: true, ...)`.
 - Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
-- Workflow phát hành theo tag ký DMG bằng secret `SPARKLE_PRIVATE_KEY`, rồi cập nhật `appcast.xml` trên `main` sau khi tải DMG lên GitHub Releases. Khóa ký phải tương ứng với `SUPublicEDKey` của ứng dụng.
+- Workflow gọi `create-dmg.sh` để build cấu hình Release và ký app ad hoc. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn và bookmark phạm vi ứng dụng. Bản GitHub dùng Keychain đăng nhập của macOS ngoài access group yêu cầu provisioning profile.
+- Với bản phát hành theo tag, workflow ký DMG bằng `SPARKLE_PRIVATE_KEY`, tải lên GitHub Releases rồi cập nhật `appcast.xml` trên `main`. Khóa Sparkle phải tương ứng với `SUPublicEDKey` của ứng dụng.
+- Lần chạy thủ công từ nhánh lưu DMG làm artifact để cài và kiểm tra trước khi phát hành. macOS có thể hiển thị cảnh báo Gatekeeper khi mở bản tải về và hỏi quyền Desktop lại sau khi cập nhật sang bản build mới.
 
 ---
 
@@ -80,6 +83,7 @@ Gồm 4 tab (`SettingsTab`):
 ---
 
 ## 6. Security, Concurrency & Invariants
+- Workflow dừng trước khi đăng DMG hoặc cập nhật appcast nếu chữ ký app không hợp lệ, entitlement không đúng hoặc chữ ký Sparkle không tạo được.
 - `AppLockManager` dọn timer và observer AppKit trên `MainActor` khi giải phóng.
 - **Disable Guard Invariant:** Không bao giờ tắt `isBiometricLockEnabled` mà chưa xác thực thành công.
 - **Multi-Window Coverage Invariant:** Mọi Scene mới thêm vào `MacSCPApp` **bắt buộc** phải gắn `.appLockOverlay()` để không bị lộ dữ liệu khi app đang khóa.
@@ -90,6 +94,9 @@ Gồm 4 tab (`SettingsTab`):
 - [ ] Bật App Lock khóa toàn bộ cửa sổ khi mở lại app; tắt App Lock yêu cầu xác thực thành công.
 - [ ] Cả 4 tab trong Settings lưu và áp dụng thay đổi ngay lập tức.
 - [ ] Menu **Check for Updates…** đọc feed trong `SUFeedURL` và có thể cài bản cập nhật đã ký từ GitHub Releases.
+- [ ] Sau khi cài DMG đã ký vào Applications và cấp quyền Desktop cho ngăn Local, thoát hẳn và mở lại hai lần. Ngăn Local vẫn mở được Desktop mà không yêu cầu cấp quyền lại.
+- [ ] Sau khi lưu mật khẩu cho kết nối thử và mở lại cùng bản build hai lần, màn hình chỉnh sửa kết nối vẫn đọc được mật khẩu từ Keychain.
+- [ ] Người dùng tải DMG qua trình duyệt, kéo app vào Applications và mở lần đầu với cấu hình mặc định của Gatekeeper.
 
 ---
 

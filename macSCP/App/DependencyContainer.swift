@@ -172,7 +172,7 @@ final class DependencyContainer: ObservableObject {
         return FileBrowserViewModel(
             localRepository: localRepo,
             clipboardService: clipboardService,
-            initialPath: initialPath ?? testLocalDirectory?.path,
+            initialPath: initialPath ?? testLocalDirectory?.path ?? LocalBookmarkService.shared.restoreAccess()?.path,
             windowManager: windowManager,
             transferSettings: transferSettings,
             batchTransferCoordinator: batchTransferCoordinator

@@ -33,6 +33,10 @@ final class LocalBookmarkService: @unchecked Sendable {
             return nil
         }
 
+        if let activeSecurityScopedURL {
+            return activeSecurityScopedURL
+        }
+
         var isStale = false
         do {
             let url = try URL(
@@ -53,9 +57,6 @@ final class LocalBookmarkService: @unchecked Sendable {
             }
 
             if url.startAccessingSecurityScopedResource() {
-                if let oldURL = activeSecurityScopedURL, oldURL != url {
-                    oldURL.stopAccessingSecurityScopedResource()
-                }
                 activeSecurityScopedURL = url
                 logInfo("Restored security-scoped bookmark for \(url.path)", category: .app)
                 return url
