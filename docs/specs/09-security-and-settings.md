@@ -45,6 +45,7 @@ Gồm 4 tab (`SettingsTab`):
 
 ### Flow 3: Tự động Cập nhật (Sparkle)
 - `MacSCPApp` khởi tạo `SPUStandardUpdaterController(startingUpdater: true, ...)`.
+- Nhóm cửa sổ chính đăng ký một mục **Check for Updates…** trong menu macSCP.
 - Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
 - Workflow gọi `create-dmg.sh` để build cấu hình Release và ký app ad hoc. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn và bookmark phạm vi ứng dụng. Bản GitHub dùng Keychain đăng nhập của macOS ngoài access group yêu cầu provisioning profile.
 - Với bản phát hành theo tag, workflow ký DMG bằng `SPARKLE_PRIVATE_KEY`, tải lên GitHub Releases rồi cập nhật `appcast.xml` trên `main`. Khóa Sparkle phải tương ứng với `SUPublicEDKey` của ứng dụng.

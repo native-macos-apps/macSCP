@@ -41,6 +41,10 @@ struct MacSCPApp: App {
         .modelContainer(container.modelContainer)
         .defaultSize(WindowSize.commander)
         .commands {
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesView(viewModel: checkForUpdatesViewModel)
+            }
+
             appCommands
         }
 
@@ -98,10 +102,6 @@ struct MacSCPApp: App {
     // MARK: - Commands
     @CommandsBuilder
     private var appCommands: some Commands {
-        CommandGroup(after: .appInfo) {
-            CheckForUpdatesView(viewModel: checkForUpdatesViewModel)
-        }
-
         NewItemCommands()
         RefreshCommands()
 
