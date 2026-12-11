@@ -78,6 +78,20 @@ if [[ "$architectures" != *" arm64 "* || "$architectures" != *" x86_64 "* ]]; th
     echo "The release app must contain both arm64 and x86_64 executables." >&2
     exit 1
 fi
+if [[ "$hardened_runtime" == YES ]]; then
+    # Xcode signs the framework on copy but leaves Sparkle's bundled helpers ad hoc.
+    sparkle="$app/Contents/Frameworks/Sparkle.framework"
+    for component in \
+        "$sparkle/Versions/Current/XPCServices/Installer.xpc" \
+        "$sparkle/Versions/Current/XPCServices/Downloader.xpc" \
+        "$sparkle/Versions/Current/Autoupdate" \
+        "$sparkle/Versions/Current/Updater.app" \
+        "$sparkle" \
+        "$app"; do
+        codesign --force --sign "$signing_identity" --options runtime --timestamp \
+            --preserve-metadata=identifier,entitlements "$component"
+    done
+fi
 codesign --verify --deep --strict --verbose=2 "$app"
 codesign -d --xml --entitlements - "$app" > "$entitlements"
 for key in \

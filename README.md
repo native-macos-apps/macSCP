@@ -230,6 +230,8 @@ Configure these repository secrets under **Settings â†’ Secrets and variables â†
 
 An App Store Connect team API key can authenticate notarization with `APPLE_NOTARY_KEY_BASE64`, `APPLE_NOTARY_KEY_ID`, and `APPLE_NOTARY_ISSUER_ID`. The workflow signs the final, stapled DMG for Sparkle and updates the appcast after publishing. [Apple notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
+To retry an unpublished release after fixing its packaging scripts, run **Build and Release** from `main` and specify the existing `release_tag`. The workflow builds the tagged app source with the packaging scripts from the selected workflow revision.
+
 ## Architecture
 
 macSCP is built with modern Swift and SwiftUI patterns:
