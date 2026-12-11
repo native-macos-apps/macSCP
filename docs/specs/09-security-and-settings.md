@@ -108,4 +108,4 @@ Gồm 4 tab (`SettingsTab`):
 
 ## 8. Known Gaps & Technical Debt
 
-- [TD-043](../technical-debt.md#td-043) theo dõi chữ ký Developer ID và notarization cho DMG phát hành công khai.
+- v1.0.1 đã hoàn thành kiểm tra Developer ID và notarization cho bản phát hành công khai. [TD-043](../technical-debt.md#td-043)
