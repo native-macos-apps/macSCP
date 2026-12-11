@@ -138,6 +138,41 @@ final class BrowserFlowUITests: XCTestCase {
         XCTAssertEqual(emptyFolders.count, 0)
     }
 
+    func testCommandShiftPeriodTogglesHiddenFolderInActivePane() {
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.staticTexts["Empty Folder"].waitForExistence(timeout: 5))
+
+        let visibleFolderName = "Visible Shortcut Fixture"
+        let hiddenFolderName = ".Hidden Shortcut Fixture"
+        for folderName in [visibleFolderName, hiddenFolderName] {
+            window.buttons["new-folder-left"].click()
+            let sheet = window.sheets.firstMatch
+            XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+            sheet.textFields.firstMatch.typeText(folderName)
+            sheet.buttons["Create"].click()
+            XCTAssertTrue(sheet.waitForNonExistence(timeout: 5))
+        }
+
+        window.buttons["Switch to Local Mac"].click()
+        let visibleRows = window.staticTexts.matching(identifier: visibleFolderName)
+        let bothPanesLoaded = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in visibleRows.count == 2 }, object: nil
+        )
+        wait(for: [bothPanesLoaded], timeout: 5)
+        let leftVisibleRow = visibleRows.firstMatch
+        leftVisibleRow.click()
+
+        let folderRows = window.staticTexts.matching(identifier: hiddenFolderName)
+        XCTAssertEqual(folderRows.count, 0)
+        app.typeKey(".", modifierFlags: [.command, .shift])
+        XCTAssertTrue(folderRows.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(folderRows.count, 1)
+        XCTAssertEqual(folderRows.firstMatch.frame.minX, leftVisibleRow.frame.minX, accuracy: 2)
+
+        app.typeKey(".", modifierFlags: [.command, .shift])
+        XCTAssertTrue(folderRows.firstMatch.waitForNonExistence(timeout: 5))
+    }
+
     // MARK: - Accessibility Tests
 
     func testMainWindowIsAccessible() {

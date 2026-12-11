@@ -2,7 +2,7 @@
 id: SPEC-05
 title: File Browser, Local Access, Quick Look & File Info
 status: active
-last_updated: 2026-12-08
+last_updated: 2026-12-11
 related_files:
   - MacSCP/Features/Browser/FileBrowserViewModel.swift
   - MacSCP/Features/Browser/FileBrowserView.swift
@@ -39,6 +39,7 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 - **Sắp xếp & Lọc:** Thư mục luôn đứng trước file (`RemoteFile.sortedFiles`); sắp xếp theo `Name`, `Size`, `Date Modified`, `Type` (tăng/giảm dần); bật/tắt hiển thị file ẩn (`showHiddenFiles`).
 - **Lịch sử & Breadcrumb:** Hỗ trợ Back / Forward (`NavigationService`), Up (`canGoUp`), Refresh (`Cmd+R`), và thanh `BreadcrumbView` (`pathComponents`) nhảy nhanh về bất kỳ thư mục cha nào.
 - Khi cửa sổ Browser độc lập đang hoạt động, `Cmd+R` tải lại thư mục trong cửa sổ đó. Lệnh chỉ khả dụng khi phiên trình duyệt đã được khởi tạo và ứng dụng đã mở khóa.
+- `Cmd+Shift+.` trong menu View bật hoặc tắt hiển thị tệp và thư mục ẩn của trình duyệt đang hoạt động. Trong Commander, lệnh áp dụng cho pane đang hoạt động. Trong cửa sổ Browser độc lập, lệnh khả dụng khi phiên đã khởi tạo và ứng dụng đã mở khóa.
 
 ### Flow 2: Thao tác File (CRUD & Clipboard)
 - Tạo thư mục mới, tạo file rỗng, đổi tên, xóa (kèm hộp thoại xác nhận `isShowingDeleteConfirmation`).
@@ -94,6 +95,7 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 
 ## 7. Acceptance Criteria
 - [ ] Duyệt, sắp xếp, lọc file ẩn, back/forward/breadcrumb hoạt động đồng nhất trên Local, SFTP và S3.
+- [ ] Nhấn `Cmd+Shift+.` để hiện tệp và thư mục ẩn, nhấn lại để ẩn chúng trong trình duyệt đang hoạt động.
 - [ ] CRUD, Copy/Cut/Paste, Drag-and-drop upload, Download, Quick Look và File Info hoạt động đầy đủ.
 - [ ] Local browser xin quyền và khôi phục quyền mượt mà trong môi trường App Sandbox.
 

@@ -62,6 +62,7 @@ struct CommanderWorkspaceView: View {
         .focusedSceneValue(\.openNewConnection, openNewConnection)
         .focusedSceneValue(\.openNewFolder, openNewFolder)
         .focusedSceneValue(\.refreshBrowser, viewModel.refreshActivePane)
+        .focusedSceneValue(viewModel.activePane.browserViewModel)
         .frame(minWidth: WindowSize.minCommander.width, minHeight: WindowSize.minCommander.height)
         .toolbar {
             // View Mode Toggle (Dual-Pane vs Single-Pane)

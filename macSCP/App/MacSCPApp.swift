@@ -104,6 +104,7 @@ struct MacSCPApp: App {
     private var appCommands: some Commands {
         NewItemCommands()
         RefreshCommands()
+        HiddenFilesCommands()
 
         CommandGroup(replacing: .help) {
             Button("Report a Bug…") {
@@ -146,6 +147,20 @@ private struct RefreshCommands: Commands {
             }
             .keyboardShortcut("r", modifiers: .command)
             .disabled(refreshBrowser == nil || AppLockManager.shared.isLocked)
+        }
+    }
+}
+
+private struct HiddenFilesCommands: Commands {
+    @FocusedValue(FileBrowserViewModel.self) private var browser
+
+    var body: some Commands {
+        CommandGroup(after: .toolbar) {
+            Button(browser?.showHiddenFiles == true ? "Hide Hidden Files" : "Show Hidden Files") {
+                if !AppLockManager.shared.isLocked { browser?.showHiddenFiles.toggle() }
+            }
+            .keyboardShortcut(".", modifiers: [.command, .shift])
+            .disabled(browser == nil || AppLockManager.shared.isLocked)
         }
     }
 }

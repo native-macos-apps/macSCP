@@ -37,6 +37,7 @@ struct FileBrowserWindow: View {
                     .focusedSceneValue(\.refreshBrowser) {
                         Task { await viewModel.refresh() }
                     }
+                    .focusedSceneValue(viewModel)
             } else {
                 LoadingView(message: "Initializing...")
                     .task {

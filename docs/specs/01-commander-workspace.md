@@ -2,7 +2,7 @@
 id: SPEC-01
 title: Dual-Pane Commander Workspace
 status: active
-last_updated: 2026-12-08
+last_updated: 2026-12-11
 related_files:
   - MacSCP/Features/Commander/CommanderWorkspaceView.swift
   - MacSCP/Features/Commander/CommanderViewModel.swift
@@ -36,6 +36,7 @@ Không gian làm việc chính của MacSCP thiết kế theo mô hình **Dual-P
 - Hỗ trợ bật/tắt chế độ 2 khung (`isDualPane`) và theo dõi khung đang active (`activePanePosition`: `.left` / `.right`).
 - Khi chỉ hiển thị một pane, nút chuyển pane trên thanh công cụ co theo chiều rộng tự nhiên của hai nhãn, tối đa 180 pt.
 - Khi cửa sổ Commander đang hoạt động, `Cmd+Shift+N` mở hộp thoại tạo thư mục nhóm kết nối, giống nút New Folder trên thanh công cụ. `Cmd+R` tải lại danh sách tệp hoặc kết nối trong pane đang hoạt động. Hai phím tắt bị vô hiệu khi ứng dụng khóa.
+- `Cmd+Shift+.` bật hoặc tắt hiển thị tệp và thư mục ẩn trong pane duyệt tệp đang hoạt động. Lệnh trong menu View bị vô hiệu khi pane đang hiển thị Servers, chưa có trình duyệt tệp hoặc ứng dụng đang khóa.
 
 ### Flow 2: Truyền tải chéo giữa hai Pane (Cross-Pane Transfer)
 1. Người dùng chọn file/thư mục ở pane nguồn và kéo-thả sang pane đích (hoặc dùng nút hành động transfer).
@@ -89,6 +90,7 @@ Không gian làm việc chính của MacSCP thiết kế theo mô hình **Dual-P
 - [ ] Kéo-thả file và thư mục giữa 2 pane (Local ↔ SFTP, Local ↔ S3, SFTP ↔ S3) hoạt động và cập nhật tiến độ chính xác.
 - [ ] Không rò rỉ kết nối mạng khi chuyển pane liên tục.
 - [ ] `Cmd+Shift+N` mở hộp thoại New Folder và `Cmd+R` cập nhật dữ liệu của pane đang hoạt động.
+- [ ] `Cmd+Shift+.` chỉ đổi hiển thị tệp và thư mục ẩn trong pane duyệt tệp đang hoạt động.
 
 ---
 
