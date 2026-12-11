@@ -180,6 +180,7 @@ jobs:
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           DMG_NAME: ${{ steps.dmg.outputs.dmg_name }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
           if [ -z "$SPARKLE_PRIVATE_KEY" ]; then
             echo "::error::Configure SPARKLE_PRIVATE_KEY in this repository before publishing a Sparkle update."
@@ -197,7 +198,20 @@ jobs:
             echo "signature=$ED_SIGNATURE"
             echo "size=$DMG_SIZE"
             echo "minimum_system_version=$MINIMUM_SYSTEM_VERSION"
-          } >> "$GITHUB_OUTPUT"
+          } | tee -a "$GITHUB_OUTPUT" > release-metadata.txt
+          echo "build_number=$BUILD_NUMBER" >> release-metadata.txt
+
+      - name: Retain verified release files
+        if: steps.version.outputs.release_tag != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: macSCP-release-${{ steps.version.outputs.release_tag }}
+          path: |
+            ${{ steps.dmg.outputs.dmg_name }}
+            release-metadata.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
       - name: Create GitHub Release
         if: steps.version.outputs.release_tag != ''
