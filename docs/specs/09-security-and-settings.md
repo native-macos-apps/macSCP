@@ -5,6 +5,7 @@ status: active
 last_updated: 2026-12-11
 related_files:
   - .github/workflows/release.yml
+  - .github/scripts/notarize-release-dmg.sh
   - create-dmg.sh
   - MacSCP/Services/AppLockManager.swift
   - MacSCP/Services/BiometricAuthService.swift
@@ -50,8 +51,8 @@ Gồm 4 tab (`SettingsTab`):
 - Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
 - Workflow gọi `create-dmg.sh` để build cấu hình Release cho cả `arm64` và `x86_64`. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn và bookmark phạm vi ứng dụng.
 - Lần chạy thủ công từ nhánh dùng Apple Development và provisioning profile của `com.macscp.macSCP`, giữ entitlement Keychain access group và lưu DMG làm artifact `macSCP-test-dmg` để cài trên máy Mac đã đăng ký. Runner lấy danh tính ký và profile từ Actions secrets, sau đó dọn keychain tạm và profile.
-- Bản phát hành theo tag ký app ad hoc và dùng Keychain đăng nhập của macOS. macOS có thể hiển thị cảnh báo Gatekeeper khi mở bản tải về và hỏi quyền Desktop lại sau khi cập nhật sang bản build mới.
-- Với bản phát hành theo tag, workflow ký DMG bằng `SPARKLE_PRIVATE_KEY`, tải lên GitHub Releases rồi cập nhật `appcast.xml` trên `main`. Khóa Sparkle phải tương ứng với `SUPublicEDKey` của ứng dụng.
+- Bản phát hành theo tag ký app bằng Developer ID Application với hardened runtime và timestamp, giữ entitlement sandbox và dùng Keychain đăng nhập của macOS. Workflow ký DMG, chờ Apple notarize, đính kèm ticket và xác thực bằng Gatekeeper.
+- Sau khi xác thực DMG đã đính kèm ticket, workflow ký DMG bằng `SPARKLE_PRIVATE_KEY`, tải lên GitHub Releases rồi cập nhật `appcast.xml` trên `main`. Khóa Sparkle phải tương ứng với `SUPublicEDKey` của ứng dụng.
 
 ---
 
@@ -86,7 +87,7 @@ Gồm 4 tab (`SettingsTab`):
 ---
 
 ## 6. Security, Concurrency & Invariants
-- Workflow dừng trước khi đăng DMG hoặc cập nhật appcast nếu chữ ký app không hợp lệ, entitlement không đúng hoặc chữ ký Sparkle không tạo được.
+- Workflow dừng trước khi đăng DMG hoặc cập nhật appcast nếu chữ ký app hay entitlement không hợp lệ, Apple notarization chưa được chấp nhận, Gatekeeper từ chối DMG hoặc chữ ký Sparkle không tạo được.
 - `AppLockManager` dọn timer và observer AppKit trên `MainActor` khi giải phóng.
 - **Disable Guard Invariant:** Không bao giờ tắt `isBiometricLockEnabled` mà chưa xác thực thành công.
 - **Multi-Window Coverage Invariant:** Mọi Scene mới thêm vào `MacSCPApp` **bắt buộc** phải gắn `.appLockOverlay()` để không bị lộ dữ liệu khi app đang khóa.

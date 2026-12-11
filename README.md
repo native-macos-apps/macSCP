@@ -216,9 +216,19 @@ Select a branch in **Actions → Build and Release → Run workflow**, enter a v
 
 ### Publishing a GitHub release
 
-The DMG published to GitHub Releases contains an ad hoc-signed app. macOS may show a Gatekeeper warning when opening a downloaded build. A new build can also require granting Desktop access again. [Apple’s instructions for opening a trusted, unnotarized app](https://support.apple.com/en-us/102445)
+Version tags publish a universal macOS app signed with Developer ID Application and hardened runtime. The workflow signs the DMG, waits for Apple notarization, staples the ticket, and checks the DMG with Gatekeeper before publishing. [Release workflow](.github/workflows/release.yml)
 
-Set `SPARKLE_PRIVATE_KEY` to the EdDSA private key that matches `SUPublicEDKey` under **Settings → Secrets and variables → Actions**. The release workflow verifies the app signature and folder-access entitlements, signs the DMG for Sparkle, publishes it, and updates the appcast on version tags. [Release workflow](.github/workflows/release.yml)
+Configure these repository secrets under **Settings → Secrets and variables → Actions**.
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_DEVELOPER_ID_P12_BASE64` | Base64-encoded password-protected Developer ID Application identity for team `PVTM39BSFL` |
+| `APPLE_DEVELOPER_ID_P12_PASSWORD` | Password for the Developer ID `.p12` |
+| `APPLE_NOTARY_APPLE_ID` | Apple Account associated with team `PVTM39BSFL` |
+| `APPLE_NOTARY_APP_SPECIFIC_PASSWORD` | App-specific password for the Apple Account |
+| `SPARKLE_PRIVATE_KEY` | EdDSA private key matching `SUPublicEDKey` |
+
+An App Store Connect team API key can authenticate notarization with `APPLE_NOTARY_KEY_BASE64`, `APPLE_NOTARY_KEY_ID`, and `APPLE_NOTARY_ISSUER_ID`. The workflow signs the final, stapled DMG for Sparkle and updates the appcast after publishing. [Apple notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
 ## Architecture
 

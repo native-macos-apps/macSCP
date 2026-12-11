@@ -15,7 +15,7 @@ Mã TD cao nhất đã cấp là `TD-043`. Dùng số tiếp theo sau mốc này
 | [TD-009](#td-009) | Tô màu cú pháp theo snapshot toàn bộ file | P2 | Đang mở |
 | [TD-010](#td-010) | Grammar YAML ghim bản vá SwiftPM | P2 | Đang mở |
 | [TD-011](#td-011) | Chỉ mục số dòng được tạo lại khi thay đổi văn bản | P2 | Đang mở |
-| [TD-043](#td-043) | Ký Developer ID và notarize DMG phát hành công khai | P2 | Đang mở |
+| [TD-043](#td-043) | Ký Developer ID và notarize DMG phát hành công khai | P2 | Đang xử lý |
 
 ## Chi tiết từng khoản
 
@@ -82,6 +82,6 @@ S3Session trực tiếp khởi tạo S3Client. Bản review đã kiểm thử b�
 
 **Ký Developer ID và notarize DMG phát hành công khai**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đang xử lý
 
-Workflow theo tag ký app ad hoc rồi ký DMG cho Sparkle. Gatekeeper có thể cảnh báo khi người dùng mở app tải từ GitHub Releases. Khi có danh tính Developer ID Application và thông tin xác thực notarization, ký app với hardened runtime, ký và notarize DMG, sau đó xác nhận mở được bản tải qua trình duyệt với thiết lập Gatekeeper mặc định. [release.yml:123](../.github/workflows/release.yml#L123)
+Bản v1.0.0 ký app ad hoc nên Gatekeeper có thể cảnh báo khi mở bản tải từ GitHub Releases. Workflow mới ký bằng Developer ID Application, dùng hardened runtime, notarize và đính kèm ticket cho DMG. Cần kiểm tra bản v1.0.1 trên GitHub Releases bằng Gatekeeper để đóng mục này. [release.yml:123](../.github/workflows/release.yml#L123)

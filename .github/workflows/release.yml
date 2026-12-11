@@ -120,15 +120,22 @@ jobs:
             MACSCP_SIGNING_PROFILE="$profile_uuid" ./create-dmg.sh
           cmp "$installed_profile" "build/.products/Release/$APP_NAME.app/Contents/embedded.provisionprofile"
 
-      - name: Build ad hoc-signed app and create release DMG
+      - name: Build, sign, and notarize release DMG
         id: dmg
         if: startsWith(github.ref, 'refs/tags/')
         env:
           MACSCP_VERSION: ${{ steps.version.outputs.version }}
           MACSCP_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
           MACSCP_SOURCE_PACKAGES_DIR: ${{ runner.temp }}/SourcePackages
+          APPLE_DEVELOPER_ID_P12_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
+          APPLE_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_NOTARY_APPLE_ID: ${{ secrets.APPLE_NOTARY_APPLE_ID }}
+          APPLE_NOTARY_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_NOTARY_APP_SPECIFIC_PASSWORD }}
+          APPLE_NOTARY_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
         run: |
-          ./create-dmg.sh
+          bash .github/scripts/notarize-release-dmg.sh
           echo "dmg_name=$APP_NAME-$MACSCP_VERSION.dmg" >> "$GITHUB_OUTPUT"
 
       - name: Upload DMG for manual testing

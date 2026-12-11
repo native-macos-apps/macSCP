@@ -28,14 +28,26 @@ plutil -convert xml1 -o "$entitlements" macSCP/macSCP.entitlements
 signing_identity="${MACSCP_SIGNING_IDENTITY:--}"
 signing_team="${MACSCP_SIGNING_TEAM:-}"
 signing_profile="${MACSCP_SIGNING_PROFILE:-}"
-inject_base_entitlements=YES
-if [[ "$signing_identity" == - ]]; then
-    # An ad hoc signature can sandbox the app without a provisioning profile.
-    plutil -remove keychain-access-groups "$entitlements"
-    inject_base_entitlements=NO
-elif [[ -z "$signing_team" || -z "$signing_profile" ]]; then
-    echo "Apple Development signing requires MACSCP_SIGNING_TEAM and MACSCP_SIGNING_PROFILE." >&2
+inject_base_entitlements=NO
+hardened_runtime=NO
+code_sign_flags=
+if [[ "$signing_identity" != - && -z "$signing_team" ]]; then
+    echo "Signing with an Apple certificate requires MACSCP_SIGNING_TEAM." >&2
     exit 1
+fi
+if [[ -z "$signing_profile" ]]; then
+    # Local and Developer ID builds use the login Keychain without an access group.
+    plutil -remove keychain-access-groups "$entitlements"
+    if [[ "$signing_identity" != - ]]; then
+        hardened_runtime=YES
+        code_sign_flags=--timestamp
+    fi
+else
+    if [[ "$signing_identity" == - ]]; then
+        echo "A provisioning profile requires an Apple signing identity." >&2
+        exit 1
+    fi
+    inject_base_entitlements=YES
 fi
 
 xcodebuild build \
@@ -55,7 +67,9 @@ xcodebuild build \
     CODE_SIGNING_ALLOWED=YES \
     MACSCP_RELEASE_ENTITLEMENTS="$entitlements" \
     DEVELOPMENT_TEAM="$signing_team" \
+    ENABLE_HARDENED_RUNTIME="$hardened_runtime" \
     ONLY_ACTIVE_ARCH=NO \
+    OTHER_CODE_SIGN_FLAGS="$code_sign_flags" \
     MACSCP_RELEASE_PROVISIONING_PROFILE="$signing_profile"
 
 app="$products/Release/macSCP.app"
@@ -75,7 +89,7 @@ for key in \
         exit 1
     fi
 done
-if [[ "$signing_identity" == - ]]; then
+if [[ -z "$signing_profile" ]]; then
     if plutil -type keychain-access-groups "$entitlements" >/dev/null 2>&1; then
         echo "The app claims a Keychain access group that requires a provisioning profile." >&2
         exit 1
