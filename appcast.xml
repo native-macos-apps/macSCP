@@ -6,6 +6,15 @@
         <description>Most recent changes with links to updates.</description>
         <language>en</language>
         <item>
+            <title>Version 1.0.1</title>
+            <link>https://github.com/native-macos-apps/macSCP/releases/tag/v1.0.1</link>
+            <pubDate>Fri, 11 Dec 2026 11:17:55 GMT</pubDate>
+            <sparkle:version>202612111100</sparkle:version>
+            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/native-macos-apps/macSCP/releases/download/v1.0.1/macSCP-1.0.1.dmg" type="application/octet-stream" length="41761375" sparkle:edSignature="jkyZ5ylMqP8FQ/v9Rtp/NMiu7802yLeNwFno4ifX9m1sVikTD0i9w5pLKg4QngySup8R2dJFEEW9xJXFKr90CQ==" />
+        </item>
+        <item>
             <title>Version 1.0.0</title>
             <link>https://github.com/native-macos-apps/macSCP/releases/tag/v1.0.0</link>
             <pubDate>Fri, 11 Dec 2026 09:20:18 GMT</pubDate>
