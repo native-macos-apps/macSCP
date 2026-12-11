@@ -2,7 +2,7 @@
 
 Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. Trạng thái theo dõi riêng gồm Đang mở, Đang xử lý, Tạm hoãn và Đã xử lý.
 
-Mã TD cao nhất đã cấp là `TD-042`. Dùng số tiếp theo sau mốc này khi thêm khoản nợ mới và cập nhật mốc sau khi cấp mã.
+Mã TD cao nhất đã cấp là `TD-043`. Dùng số tiếp theo sau mốc này khi thêm khoản nợ mới và cập nhật mốc sau khi cấp mã.
 
 ## Mục lục
 
@@ -15,6 +15,7 @@ Mã TD cao nhất đã cấp là `TD-042`. Dùng số tiếp theo sau mốc này
 | [TD-009](#td-009) | Tô màu cú pháp theo snapshot toàn bộ file | P2 | Đang mở |
 | [TD-010](#td-010) | Grammar YAML ghim bản vá SwiftPM | P2 | Đang mở |
 | [TD-011](#td-011) | Chỉ mục số dòng được tạo lại khi thay đổi văn bản | P2 | Đang mở |
+| [TD-043](#td-043) | Ký Developer ID và notarize DMG phát hành công khai | P2 | Đang mở |
 
 ## Chi tiết từng khoản
 
@@ -76,3 +77,11 @@ S3Session trực tiếp khởi tạo S3Client. Bản review đã kiểm thử b�
 **Ưu tiên** P2 · **Trạng thái** Đang mở
 
 `macSCP/Features/Editor/Components/EditorLineNumberRuler.swift:82-94` duyệt toàn bộ buffer để cập nhật vị trí đầu dòng. Với tài liệu lớn, có thể dùng vùng chỉnh sửa của TextKit để cập nhật chỉ các dòng liên quan. Cột số dòng hiện chỉ vẽ phần đang hiển thị.
+
+### TD-043
+
+**Ký Developer ID và notarize DMG phát hành công khai**
+
+**Ưu tiên** P2 · **Trạng thái** Đang mở
+
+Workflow theo tag ký app ad hoc rồi ký DMG cho Sparkle. Gatekeeper có thể cảnh báo khi người dùng mở app tải từ GitHub Releases. Khi có danh tính Developer ID Application và thông tin xác thực notarization, ký app với hardened runtime, ký và notarize DMG, sau đó xác nhận mở được bản tải qua trình duyệt với thiết lập Gatekeeper mặc định. [release.yml:123](../.github/workflows/release.yml#L123)

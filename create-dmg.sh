@@ -23,11 +23,20 @@ if [ -n "${MACSCP_SOURCE_PACKAGES_DIR:-}" ]; then
     package_args=(-clonedSourcePackagesDirPath "$MACSCP_SOURCE_PACKAGES_DIR")
 fi
 
-# App Sandbox entitlements work with ad hoc signing. The shared Keychain access
-# group requires a provisioning profile, so this build uses the login keychain.
 entitlements="$work_dir/macSCP.entitlements"
 plutil -convert xml1 -o "$entitlements" macSCP/macSCP.entitlements
-plutil -remove keychain-access-groups "$entitlements"
+signing_identity="${MACSCP_SIGNING_IDENTITY:--}"
+signing_team="${MACSCP_SIGNING_TEAM:-}"
+signing_profile="${MACSCP_SIGNING_PROFILE:-}"
+inject_base_entitlements=YES
+if [[ "$signing_identity" == - ]]; then
+    # An ad hoc signature can sandbox the app without a provisioning profile.
+    plutil -remove keychain-access-groups "$entitlements"
+    inject_base_entitlements=NO
+elif [[ -z "$signing_team" || -z "$signing_profile" ]]; then
+    echo "Apple Development signing requires MACSCP_SIGNING_TEAM and MACSCP_SIGNING_PROFILE." >&2
+    exit 1
+fi
 
 xcodebuild build \
     -project macSCP.xcodeproj \
@@ -40,14 +49,14 @@ xcodebuild build \
     SYMROOT="$products" \
     MARKETING_VERSION="$version" \
     CURRENT_PROJECT_VERSION="$build_number" \
-    CODE_SIGN_IDENTITY=- \
-    CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+    CODE_SIGN_IDENTITY="$signing_identity" \
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS="$inject_base_entitlements" \
     CODE_SIGN_STYLE=Manual \
     CODE_SIGNING_ALLOWED=YES \
     MACSCP_RELEASE_ENTITLEMENTS="$entitlements" \
-    DEVELOPMENT_TEAM= \
+    DEVELOPMENT_TEAM="$signing_team" \
     ONLY_ACTIVE_ARCH=NO \
-    PROVISIONING_PROFILE_SPECIFIER=
+    MACSCP_RELEASE_PROVISIONING_PROFILE="$signing_profile"
 
 app="$products/Release/macSCP.app"
 architectures=" $(lipo -archs "$app/Contents/MacOS/macSCP") "
@@ -66,8 +75,13 @@ for key in \
         exit 1
     fi
 done
-if plutil -type keychain-access-groups "$entitlements" >/dev/null 2>&1; then
-    echo "The app claims a Keychain access group that requires a provisioning profile." >&2
+if [[ "$signing_identity" == - ]]; then
+    if plutil -type keychain-access-groups "$entitlements" >/dev/null 2>&1; then
+        echo "The app claims a Keychain access group that requires a provisioning profile." >&2
+        exit 1
+    fi
+elif [[ "$(plutil -extract 'com\.apple\.developer\.team-identifier' raw "$entitlements")" != "$signing_team" ]]; then
+    echo "The signed app is missing the expected Apple Development team entitlement." >&2
     exit 1
 fi
 

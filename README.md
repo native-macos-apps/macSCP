@@ -194,17 +194,29 @@ To build from the Xcode app, follow these steps.
 
 ### Creating a DMG
 
-Use the build script to create the same ad hoc-signed Release DMG as GitHub Actions. The version defaults to the closest Git tag and can be overridden with `MACSCP_VERSION`.
+Use the build script to create an ad hoc-signed Release DMG locally. The version defaults to the closest Git tag and can be overridden with `MACSCP_VERSION`.
 
 ```bash
 ./create-dmg.sh
 ```
 
+### Building a signed test DMG in GitHub Actions
+
+Export the Apple Development signing identity, including its private key, as a password-protected `.p12` from **Xcode → Settings → Accounts → Manage Certificates** on the Mac that holds the key. The downloaded `development.cer` contains the public certificate. Use the macOS development provisioning profile for `com.macscp.macSCP` that includes that certificate and the Macs used for testing.
+
+Add the following repository secrets under **Settings → Secrets and variables → Actions**. [GitHub's signing guide](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications)
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_DEVELOPMENT_P12_BASE64` | Output of `base64 -i macSCP-development.p12` |
+| `APPLE_DEVELOPMENT_P12_PASSWORD` | Password used to export the `.p12` |
+| `MACSCP_DEVELOPMENT_PROFILE_BASE64` | Output of `base64 -i macSCP_Mac_Development.provisionprofile` |
+
+Select a branch in **Actions → Build and Release → Run workflow**, enter a version, and download the `macSCP-test-dmg` artifact. Install it on a Mac registered in the profile. Select Desktop in the Local pane and save a test connection with a password. Quit and reopen the same app twice, then check Desktop access and verify the password is available when editing the connection.
+
 ### Publishing a GitHub release
 
-The GitHub DMG contains an ad hoc-signed app and requires no paid Apple Developer account. macOS may show a Gatekeeper warning when opening a downloaded build. A new build can also require granting Desktop access again. [Apple’s instructions for opening a trusted, unnotarized app](https://support.apple.com/en-us/102445)
-
-Use **Run workflow** with a branch selected and download the `macSCP-test-dmg` artifact before tagging. Install the app, select Desktop in the Local pane, and save a test connection with a password. Quit and reopen the same app twice, then check Desktop access and verify the password is available when editing the connection.
+The DMG published to GitHub Releases contains an ad hoc-signed app. macOS may show a Gatekeeper warning when opening a downloaded build. A new build can also require granting Desktop access again. [Apple’s instructions for opening a trusted, unnotarized app](https://support.apple.com/en-us/102445)
 
 Set `SPARKLE_PRIVATE_KEY` to the EdDSA private key that matches `SUPublicEDKey` under **Settings → Secrets and variables → Actions**. The release workflow verifies the app signature and folder-access entitlements, signs the DMG for Sparkle, publishes it, and updates the appcast on version tags. [Release workflow](.github/workflows/release.yml)
 

@@ -121,6 +121,12 @@ dmg-staging/
 build/
 *.xcarchive
 
+# Apple signing assets
+*.p12
+*.pfx
+*.provisionprofile
+/development.cer
+
 # Backup files
 *.bak
 *.swp

@@ -2,9 +2,10 @@
 id: SPEC-09
 title: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
 status: active
-last_updated: 2026-12-09
+last_updated: 2026-12-11
 related_files:
   - .github/workflows/release.yml
+  - create-dmg.sh
   - MacSCP/Services/AppLockManager.swift
   - MacSCP/Services/BiometricAuthService.swift
   - MacSCP/Features/AppLock/AppLockView.swift
@@ -47,9 +48,10 @@ Gồm 4 tab (`SettingsTab`):
 - `MacSCPApp` khởi tạo `SPUStandardUpdaterController(startingUpdater: true, ...)`.
 - Nhóm cửa sổ chính đăng ký một mục **Check for Updates…** trong menu macSCP.
 - Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
-- Workflow gọi `create-dmg.sh` để build cấu hình Release và ký app ad hoc. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn và bookmark phạm vi ứng dụng. Bản GitHub dùng Keychain đăng nhập của macOS ngoài access group yêu cầu provisioning profile.
+- Workflow gọi `create-dmg.sh` để build cấu hình Release cho cả `arm64` và `x86_64`. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn và bookmark phạm vi ứng dụng.
+- Lần chạy thủ công từ nhánh dùng Apple Development và provisioning profile của `com.macscp.macSCP`, giữ entitlement Keychain access group và lưu DMG làm artifact `macSCP-test-dmg` để cài trên máy Mac đã đăng ký. Runner lấy danh tính ký và profile từ Actions secrets, sau đó dọn keychain tạm và profile.
+- Bản phát hành theo tag ký app ad hoc và dùng Keychain đăng nhập của macOS. macOS có thể hiển thị cảnh báo Gatekeeper khi mở bản tải về và hỏi quyền Desktop lại sau khi cập nhật sang bản build mới.
 - Với bản phát hành theo tag, workflow ký DMG bằng `SPARKLE_PRIVATE_KEY`, tải lên GitHub Releases rồi cập nhật `appcast.xml` trên `main`. Khóa Sparkle phải tương ứng với `SUPublicEDKey` của ứng dụng.
-- Lần chạy thủ công từ nhánh lưu DMG làm artifact để cài và kiểm tra trước khi phát hành. macOS có thể hiển thị cảnh báo Gatekeeper khi mở bản tải về và hỏi quyền Desktop lại sau khi cập nhật sang bản build mới.
 
 ---
 
@@ -95,6 +97,7 @@ Gồm 4 tab (`SettingsTab`):
 - [ ] Bật App Lock khóa toàn bộ cửa sổ khi mở lại app; tắt App Lock yêu cầu xác thực thành công.
 - [ ] Cả 4 tab trong Settings lưu và áp dụng thay đổi ngay lập tức.
 - [ ] Menu **Check for Updates…** đọc feed trong `SUFeedURL` và có thể cài bản cập nhật đã ký từ GitHub Releases.
+- [ ] Lần chạy thủ công từ nhánh tạo được DMG có app ký bằng Apple Development, nhúng đúng provisioning profile và mở được trên máy Mac đã đăng ký.
 - [ ] Sau khi cài DMG đã ký vào Applications và cấp quyền Desktop cho ngăn Local, thoát hẳn và mở lại hai lần. Ngăn Local vẫn mở được Desktop mà không yêu cầu cấp quyền lại.
 - [ ] Sau khi lưu mật khẩu cho kết nối thử và mở lại cùng bản build hai lần, màn hình chỉnh sửa kết nối vẫn đọc được mật khẩu từ Keychain.
 - [ ] Người dùng tải DMG qua trình duyệt, kéo app vào Applications và mở lần đầu với cấu hình mặc định của Gatekeeper.
@@ -103,4 +106,4 @@ Gồm 4 tab (`SettingsTab`):
 
 ## 8. Known Gaps & Technical Debt
 
-Chưa ghi nhận khoản nợ kỹ thuật còn mở trong đặc tả này.
+- [TD-043](../technical-debt.md#td-043) theo dõi chữ ký Developer ID và notarization cho DMG phát hành công khai.

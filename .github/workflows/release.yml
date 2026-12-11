@@ -61,8 +61,68 @@ jobs:
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION, Build: $BUILD_NUMBER"
 
-      - name: Build ad hoc-signed app and create DMG
+      - name: Build Apple Development-signed app and create test DMG
+        if: github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          MACSCP_VERSION: ${{ steps.version.outputs.version }}
+          MACSCP_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+          MACSCP_SOURCE_PACKAGES_DIR: ${{ runner.temp }}/SourcePackages
+          APPLE_DEVELOPMENT_P12_BASE64: ${{ secrets.APPLE_DEVELOPMENT_P12_BASE64 }}
+          APPLE_DEVELOPMENT_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPMENT_P12_PASSWORD }}
+          MACSCP_DEVELOPMENT_PROFILE_BASE64: ${{ secrets.MACSCP_DEVELOPMENT_PROFILE_BASE64 }}
+        run: |
+          for secret in APPLE_DEVELOPMENT_P12_BASE64 APPLE_DEVELOPMENT_P12_PASSWORD MACSCP_DEVELOPMENT_PROFILE_BASE64; do
+            if [[ -z "${!secret}" ]]; then
+              echo "::error::Missing GitHub Actions secret $secret"
+              exit 1
+            fi
+          done
+
+          work_dir="$(mktemp -d "$RUNNER_TEMP/macscp-signing.XXXXXXXX")"
+          keychain="$work_dir/development.keychain-db"
+          installed_profile=""
+          trap 'security delete-keychain "$keychain" >/dev/null 2>&1 || true; rm -f -- "$installed_profile"; rm -rf -- "$work_dir"' EXIT
+          keychain_password="$(openssl rand -hex 32)"
+          printf '%s' "$APPLE_DEVELOPMENT_P12_BASE64" | base64 -D > "$work_dir/certificate.p12"
+          printf '%s' "$MACSCP_DEVELOPMENT_PROFILE_BASE64" | base64 -D > "$work_dir/macSCP.provisionprofile"
+
+          security cms -D -i "$work_dir/macSCP.provisionprofile" -o "$work_dir/profile.plist"
+          profile_uuid="$(plutil -extract UUID raw "$work_dir/profile.plist")"
+          team="$(plutil -extract TeamIdentifier.0 raw "$work_dir/profile.plist")"
+          app_id="$(plutil -extract 'Entitlements.com\.apple\.application-identifier' raw "$work_dir/profile.plist")"
+          if [[ "$app_id" != "$team.com.macscp.macSCP" ]]; then
+            echo "::error::The provisioning profile must match the macSCP bundle ID com.macscp.macSCP"
+            exit 1
+          fi
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+          security import "$work_dir/certificate.p12" -k "$keychain" -f pkcs12 \
+            -P "$APPLE_DEVELOPMENT_P12_PASSWORD" -T /usr/bin/codesign
+          identity="$(security find-identity -v -p codesigning "$keychain" |
+            awk '/"Apple Development: / { print $2 }')"
+          if [[ ! "$identity" =~ ^[A-Fa-f0-9]{40}$ ]]; then
+            echo "::error::The .p12 must contain exactly one valid Apple Development certificate and its private key"
+            exit 1
+          fi
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain"
+          rm -f "$work_dir/certificate.p12"
+          unset APPLE_DEVELOPMENT_P12_BASE64 APPLE_DEVELOPMENT_P12_PASSWORD MACSCP_DEVELOPMENT_PROFILE_BASE64
+
+          profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          mkdir -p "$profile_dir"
+          installed_profile="$profile_dir/$profile_uuid.provisionprofile"
+          cp "$work_dir/macSCP.provisionprofile" "$installed_profile"
+
+          MACSCP_SIGNING_IDENTITY="$identity" MACSCP_SIGNING_TEAM="$team" \
+            MACSCP_SIGNING_PROFILE="$profile_uuid" ./create-dmg.sh
+          cmp "$installed_profile" "build/.products/Release/$APP_NAME.app/Contents/embedded.provisionprofile"
+
+      - name: Build ad hoc-signed app and create release DMG
         id: dmg
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           MACSCP_VERSION: ${{ steps.version.outputs.version }}
           MACSCP_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
@@ -76,7 +136,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: macSCP-test-dmg
-          path: ${{ steps.dmg.outputs.dmg_name }}
+          path: macSCP-${{ steps.version.outputs.version }}.dmg
           if-no-files-found: error
           compression-level: 0
 
