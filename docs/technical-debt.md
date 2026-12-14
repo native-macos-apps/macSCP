@@ -57,7 +57,7 @@ S3Session trực tiếp khởi tạo S3Client. Bản review đã kiểm thử b�
 
 **Ưu tiên** P2 · **Trạng thái** Đang mở
 
-`macSCP/Features/Editor/Components/EditorSyntaxHighlighter.swift:40-51` phân tích và truy vấn lại toàn bộ snapshot sau mỗi đợt nhập. Editor dùng màu mặc định khi vượt 1.048.576 đơn vị UTF-16 để giới hạn chi phí. Đo độ trễ trên JSON, Bash, YAML lớn rồi tận dụng cây cú pháp trước đó và chỉ cập nhật các vùng thay đổi.
+[EditorSyntaxHighlighter.swift](../macSCP/Features/Editor/Components/EditorSyntaxHighlighter.swift#L35) tô màu lại toàn bộ snapshot sau mỗi đợt nhập, kể cả khi dùng biểu thức chính quy cho dotenv. Editor dùng màu mặc định khi vượt 1.048.576 đơn vị UTF-16 để giới hạn chi phí. Đo độ trễ trên file lớn, tận dụng cây cú pháp trước đó cho JSON, Bash và YAML, rồi chỉ cập nhật các vùng thay đổi.
 
 ### TD-010
 

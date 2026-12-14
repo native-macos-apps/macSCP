@@ -2,7 +2,7 @@
 id: SPEC-07
 title: Built-in File Editor
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-14
 related_files:
   - MacSCP/Features/Editor/FileEditorWindow.swift
   - MacSCP/Features/Editor/FileEditorView.swift
@@ -35,7 +35,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 2. Nội dung file được đọc qua `fileRepository.readFileContent(at:)` và nạp vào `FileEditorViewModel` trong cửa sổ `FileEditorWindow` (hỗ trợ mở nhiều cửa sổ song song).
 3. Theo dõi trạng thái thay đổi (`hasChanges = content != savedContent`) để hiển thị chỉ báo chưa lưu trên `EditorHeaderView` / tiêu đề cửa sổ.
 4. `EditorStatusBar` hiển thị thời gian thực: số dòng (`lineCount`), số từ (`wordCount`), số ký tự (`characterCount`).
-5. Editor AppKit tô màu cú pháp cục bộ bằng Tree-sitter theo đuôi file: JSON (`.json`), Bash (`.sh`, `.bash`) và YAML (`.yaml`, `.yml`). Các file khác hiển thị văn bản thuần.
+5. Editor AppKit tô màu cú pháp cục bộ bằng Tree-sitter cho JSON (`.json`), Bash (`.sh`, `.bash`) và YAML (`.yaml`, `.yml`). Với dotenv (`.env`, `.env.*`, `*.env`), editor tô màu tên biến, giá trị, chú thích `#` và từ khóa `export`. Các file khác hiển thị văn bản thuần.
 6. Với ba ngôn ngữ trên, Enter giữ khoảng trắng đầu dòng và tăng một mức sau ký hiệu mở khối thông dụng. Tab chèn hai space hoặc thụt các dòng được chọn. Shift+Tab giảm một mức. Với file khác, editor dùng hành vi nhập liệu mặc định của AppKit.
 7. Cột bên trái hiển thị số dòng từ 1 cho mọi file văn bản và cuộn cùng nội dung. Mỗi dòng trong file có một số, kể cả dòng trống. Khi một dòng dài chiếm nhiều hàng hiển thị, chỉ hàng đầu có nhãn số.
 
@@ -92,7 +92,8 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 - [ ] Mở, sửa, lưu, reload, revert file trên cả SFTP, S3 và Local hoạt động chính xác.
 - [ ] Find, Find Next/Previous, Replace, Replace All với Case Sensitive & Whole Word trả về kết quả đúng.
 - [ ] Mở nhiều cửa sổ Editor cùng lúc hoạt động độc lập.
-- [ ] JSON, Bash và YAML được tô màu khi mở và sau khi sửa. Màu không thay đổi nội dung, lựa chọn văn bản hoặc lịch sử Undo.
+- [ ] JSON, Bash, YAML và dotenv được tô màu khi mở và sau khi sửa. Màu không thay đổi nội dung, lựa chọn văn bản hoặc lịch sử Undo.
+- [ ] Với dotenv, dấu `#` trong giá trị có dấu nháy được tô cùng màu với giá trị. Enter, Tab và Shift+Tab dùng hành vi mặc định của AppKit.
 - [ ] Enter, Tab và Shift+Tab giữ đúng mức thụt lề và hoạt động với Undo.
 - [ ] Số dòng cập nhật khi thêm hoặc xóa dòng, cuộn, hoặc tải lại file. Dòng trống cuối file có số dòng riêng và file rỗng bắt đầu từ dòng 1.
 

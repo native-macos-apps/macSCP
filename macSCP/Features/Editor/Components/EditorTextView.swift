@@ -6,7 +6,7 @@ final class EditorTextView: NSTextView {
     private let indent = "  "
 
     override func insertNewline(_ sender: Any?) {
-        guard let language, !hasMarkedText() else {
+        guard let language, language != .dotenv, !hasMarkedText() else {
             super.insertNewline(sender)
             return
         }
@@ -37,7 +37,7 @@ final class EditorTextView: NSTextView {
     }
 
     override func insertTab(_ sender: Any?) {
-        guard language != nil, !hasMarkedText() else {
+        guard let language, language != .dotenv, !hasMarkedText() else {
             super.insertTab(sender)
             return
         }
@@ -50,7 +50,7 @@ final class EditorTextView: NSTextView {
     }
 
     override func insertBacktab(_ sender: Any?) {
-        guard language != nil, !hasMarkedText() else {
+        guard let language, language != .dotenv, !hasMarkedText() else {
             super.insertBacktab(sender)
             return
         }
@@ -69,6 +69,8 @@ final class EditorTextView: NSTextView {
         case .yaml:
             guard !line.hasPrefix("#") else { return false }
             return line == "-" || line.hasSuffix(":") || line.hasSuffix("|") || line.hasSuffix(">")
+        case .dotenv:
+            return false
         }
     }
 

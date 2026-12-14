@@ -81,6 +81,9 @@ struct RemoteFile: Identifiable, Hashable, Sendable, Codable {
         if isDirectory {
             return .directory
         }
+        if FileType.isDotEnv(fileName: name) {
+            return .configuration
+        }
         return FileType.from(extension: fileExtension)
     }
 }
@@ -109,6 +112,11 @@ enum FileType: String, Sendable {
         default:
             return false
         }
+    }
+
+    nonisolated static func isDotEnv(fileName: String) -> Bool {
+        let name = fileName.lowercased()
+        return name.hasSuffix(".env") || name.hasPrefix(".env.")
     }
 
     nonisolated static func from(extension ext: String) -> FileType {

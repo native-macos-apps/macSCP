@@ -2,7 +2,7 @@
 id: SPEC-05
 title: File Browser, Local Access, Quick Look & File Info
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-14
 related_files:
   - MacSCP/Features/Browser/FileBrowserViewModel.swift
   - MacSCP/Features/Browser/FileBrowserView.swift
@@ -46,6 +46,7 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 - **Clipboard (`ClipboardService`):** Copy / Cut / Paste file & thư mục trong cùng phiên duyệt.
 - **Upload / Download:** Kéo-thả file từ Finder vào bảng để upload hàng loạt; tải file đơn lẻ hoặc nhiều file về máy cục bộ; hiển thị tiến độ trong `TransfersPopover`.
 - **Context Menu:** Open / Edit, Download, Copy, Cut, Paste, Rename, Delete, Get Info, Copy Public/Presigned URL (khi là S3).
+- File dotenv (`.env`, `.env.*`, `*.env`) được nhận diện là file cấu hình có thể mở bằng editor tích hợp.
 
 ### Flow 3: Quick Look Preview (`QuickLookPreviewView`)
 - Nhấn Space (hoặc toggle Quick Look) trên file đang chọn (`primarySelectedFile`) để xem trước nhanh (văn bản/code, hình ảnh, PDF…).
