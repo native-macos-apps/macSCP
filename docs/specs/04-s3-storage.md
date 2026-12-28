@@ -2,7 +2,7 @@
 id: SPEC-04
 title: Amazon S3 & S3-Compatible Storage
 status: active
-last_updated: 2026-11-27
+last_updated: 2026-12-28
 related_debt:
   - docs/technical-debt.md#td-008
 related_files:
@@ -24,6 +24,7 @@ Cho phép người dùng duyệt và thao tác đối tượng trên **Amazon S3
 ### Flow 1: Kết nối S3 / S3-Compatible
 1. Đọc `accessKeyId` (`connection.username`), `secretAccessKey` (Keychain), `region` (`s3Region`), `bucket` (`s3Bucket`), và `endpoint` (`s3Endpoint`).
 2. `S3Session.connect(...)` khởi tạo `AWSS3.S3Client` (hỗ trợ custom endpoint & path-style/virtual-hosted addressing).
+   - Khi tắt **Secure**, truyền `httpClientConfiguration` dùng `.http` ngay khi tạo client để URLSession không ghi đè giao thức của endpoint. Khi bật **Secure**, app giữ HTTPS và xác minh chứng chỉ mặc định.
 3. Nếu không chỉ định `bucket`, cho phép liệt kê danh sách buckets (mỗi bucket hiển thị như thư mục đặc biệt với `RemoteFile.isBucket == true`, `permissions` bắt đầu bằng `"b"`).
 
 ### Flow 2: Duyệt Prefix & CRUD Object
@@ -81,6 +82,7 @@ Cho phép người dùng duyệt và thao tác đối tượng trên **Amazon S3
 - [ ] Kết nối thành công với AWS S3 và ít nhất một S3-compatible endpoint (MinIO/R2/Spaces).
 - [ ] Duyệt bucket/prefix, upload/download, tạo/xóa/đổi tên/copy file & thư mục hoạt động chính xác.
 - [ ] Copy Public URL và Presigned URL hoạt động đúng và mở được object hợp lệ.
+- [ ] Với `localhost:9000`, tắt **Secure** rồi lưu và mở lại vẫn thấy `http://localhost:9000`. Bật lại chuyển sang HTTPS, giữ nguyên host, port và đường dẫn. Khi endpoint trống, công tắc bị vô hiệu hóa và AWS dùng HTTPS.
 
 ---
 

@@ -2,7 +2,7 @@
 id: SPEC-02
 title: Quản lý Kết nối & Thư mục (Connection & Folder Management)
 status: active
-last_updated: 2026-12-08
+last_updated: 2026-12-28
 related_files:
   - MacSCP/Domain/Models/Connection.swift
   - MacSCP/Domain/Models/Folder.swift
@@ -37,6 +37,7 @@ Cho phép người dùng tạo, lưu trữ, phân loại, tìm kiếm và kết 
      - Nếu `.password`: nhập mật khẩu và tùy chọn `savePassword` (lưu vào Keychain).
      - Nếu `.privateKey`: chọn khóa từ danh sách In-App SSH Keys (`sshKeyId`), có nút "Import Key…" ngay trong form.
    - **S3:** `username` (Access Key ID), Secret Access Key (lưu Keychain), `s3Region`, `s3Bucket` (tùy chọn; để trống để duyệt danh sách bucket), `s3Endpoint` (tùy chọn cho MinIO, R2, DigitalOcean Spaces…).
+   - **Secure** mặc định bật. Với custom endpoint, tắt để dùng HTTP và hiện cảnh báo truyền dữ liệu không mã hóa. Form đọc và lưu lựa chọn qua tiền tố của `s3Endpoint`.
 4. Validate dữ liệu (`Connection.isValid` / `validationErrors`). `ConnectionPersistence` áp dụng thay đổi credentials trong Keychain trước khi ghi `ConnectionEntity` qua `ConnectionRepository`. Khi SwiftData báo lỗi, khôi phục credentials đã thay đổi.
 
 ### Flow 2: Tổ chức bằng Folder & Tìm kiếm

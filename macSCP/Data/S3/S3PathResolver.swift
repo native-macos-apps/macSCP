@@ -37,6 +37,17 @@ nonisolated struct S3PathResolver: Sendable {
         return URL(string: "https://\(trimmed)")
     }
 
+    static func endpoint(_ value: String, useHTTPS: Bool) -> String? {
+        guard let url = normalizeEndpointURL(value),
+              let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = url.host, !host.isEmpty,
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return nil }
+
+        components.scheme = useHTTPS ? "https" : "http"
+        return components.url?.absoluteString
+    }
+
     /// Normalizes a path to an S3 key (removes leading `/`)
     func normalizeKey(_ path: String) -> String {
         var key = path

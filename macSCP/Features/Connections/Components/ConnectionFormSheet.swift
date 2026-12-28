@@ -58,6 +58,17 @@ struct ConnectionFormSheet: View {
     @State private var s3Endpoint: String = ""
     @State private var s3SecretAccessKey: String = ""
 
+    private var useHTTPS: Binding<Bool> {
+        Binding(
+            get: { S3PathResolver.normalizeEndpointURL(s3Endpoint)?.scheme?.lowercased() != "http" },
+            set: { enabled in
+                if let endpoint = S3PathResolver.endpoint(s3Endpoint, useHTTPS: enabled) {
+                    s3Endpoint = endpoint
+                }
+            }
+        )
+    }
+
     init(
         mode: ConnectionFormMode,
         savedPassword: String? = nil,
@@ -122,6 +133,14 @@ struct ConnectionFormSheet: View {
                             .textContentType(.none)
                         TextField("Custom Endpoint (optional)", text: $s3Endpoint)
                             .textContentType(.URL)
+                        Toggle("Secure", isOn: useHTTPS)
+                            .disabled(S3PathResolver.endpoint(s3Endpoint, useHTTPS: true) == nil)
+                        if !useHTTPS.wrappedValue {
+                            Label("HTTP sends data without encryption. Use only on a trusted network.",
+                                  systemImage: "exclamationmark.triangle")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
                     }
                 }
 

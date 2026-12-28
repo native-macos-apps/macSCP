@@ -9,6 +9,7 @@ import AWSS3
 import AWSSDKIdentity
 import Foundation
 import Smithy
+import SmithyHTTPClientAPI
 import SmithyIdentity
 
 actor S3Session: S3SessionProtocol {
@@ -46,15 +47,15 @@ actor S3Session: S3SessionProtocol {
             )
             let identityResolver = StaticAWSCredentialIdentityResolver(credentials)
             let normalizedEndpoint = S3PathResolver.normalizeEndpointURL(endpoint)
-            var configuration = try await S3Client.S3ClientConfig(
+            // Smithy's URLSession client otherwise overrides HTTP endpoints with HTTPS.
+            let configuration = try await S3Client.S3ClientConfig(
                 awsCredentialIdentityResolver: identityResolver,
-                region: region
+                region: region,
+                forcePathStyle: normalizedEndpoint == nil ? nil : true,
+                endpoint: normalizedEndpoint?.absoluteString,
+                httpClientConfiguration: normalizedEndpoint?.scheme?.lowercased() == "http"
+                    ? .init(protocolType: .http) : nil
             )
-
-            if let normalizedEndpoint {
-                configuration.endpoint = normalizedEndpoint.absoluteString
-                configuration.forcePathStyle = true
-            }
             let client = S3Client(config: configuration)
             s3 = client
 
