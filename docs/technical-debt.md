@@ -2,7 +2,7 @@
 
 Mỗi khoản có một mã TD cố định. P0, P1 và P2 là mức ưu tiên. Trạng thái theo dõi riêng gồm Đang mở, Đang xử lý, Tạm hoãn và Đã xử lý.
 
-Mã TD cao nhất đã cấp là `TD-043`. Dùng số tiếp theo sau mốc này khi thêm khoản nợ mới và cập nhật mốc sau khi cấp mã.
+Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này khi thêm khoản nợ mới và cập nhật mốc sau khi cấp mã.
 
 ## Mục lục
 
@@ -16,6 +16,7 @@ Mã TD cao nhất đã cấp là `TD-043`. Dùng số tiếp theo sau mốc này
 | [TD-010](#td-010) | Grammar YAML ghim bản vá SwiftPM | P2 | Đang mở |
 | [TD-011](#td-011) | Chỉ mục số dòng được tạo lại khi thay đổi văn bản | P2 | Đang mở |
 | [TD-043](#td-043) | Ký Developer ID và notarize DMG phát hành công khai | P2 | Đã xử lý |
+| [TD-044](#td-044) | Xác minh lưu SSH key trong app host trên macOS | P1 | Đang mở |
 
 ## Chi tiết từng khoản
 
@@ -87,3 +88,13 @@ S3Session trực tiếp khởi tạo S3Client. Bản review đã kiểm thử b�
 Bản v1.0.0 ký app ad hoc nên Gatekeeper có thể cảnh báo khi mở bản tải từ GitHub Releases. Từ v1.0.1, workflow ký các helper Sparkle và app bằng Developer ID Application với hardened runtime, sau đó ký, notarize và đính kèm ticket cho DMG. [create-dmg.sh:67](../create-dmg.sh#L67) · [notarize-release-dmg.sh:48](../.github/scripts/notarize-release-dmg.sh#L48)
 
 **Kiểm chứng 2026-12-11.** Workflow đã phát hành DMG và cập nhật appcast Sparkle. Trên máy Mac, `stapler validate` xác nhận ticket của DMG tải từ GitHub Releases. `spctl` chấp nhận cả DMG lẫn app bên trong với nguồn `Notarized Developer ID`. [Lượt phát hành v1.0.1](https://github.com/native-macos-apps/macSCP/actions/runs/48768859113)
+
+### TD-044
+
+**Xác minh lưu SSH key trong app host trên macOS**
+
+**Ưu tiên** P1 · **Trạng thái** Đang mở
+
+Ngày 2026-12-28, `macSCPTests/Services/SSHKeychainIntegrationTests.swift:7-28` chạy bằng XCTest độc lập gặp `OSStatus -50` tại `macSCP/Data/Keychain/KeychainStore.swift:27-33`. Truy vấn tối giản và kiểm tra trạng thái Keychain cũng thất bại trong môi trường này. Chưa xác định ứng dụng có gặp lỗi khi nhập khóa hay không. Unit test dùng bộ nhớ không kiểm chứng được quyền truy cập Keychain của app.
+
+Chạy `SSHKeychainIntegrationTests` với `MACSCP_RUN_KEYCHAIN_TESTS=1` trong app host của Xcode trên máy Mac đã đăng nhập. Xác minh lưu, đọc lại và xóa thành công. Nếu tái hiện, kiểm tra truy vấn và chữ ký của bản build trước khi điều chỉnh cấu hình Keychain.

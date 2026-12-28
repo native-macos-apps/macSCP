@@ -105,11 +105,11 @@ enum AppError: LocalizedError, Sendable, Equatable {
             return "Entity not found"
 
         case .keychainSaveFailed:
-            return "Failed to save password to keychain"
+            return "Could not save the credential to Keychain."
         case .keychainReadFailed:
-            return "Failed to read password from keychain"
+            return "Could not read the credential from Keychain. Check Keychain access and try again."
         case .keychainDeleteFailed:
-            return "Failed to delete password from keychain"
+            return "Could not delete the credential from Keychain."
 
         case .downloadFailed(let message):
             return "Download failed: \(message)"

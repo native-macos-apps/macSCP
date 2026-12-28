@@ -89,6 +89,7 @@ Cho phép người dùng tạo, lưu trữ, phân loại, tìm kiếm và kết 
 | Xóa Connection | Xóa cả bản ghi SwiftData lẫn credential tương ứng trong Keychain. |
 | Keychain trả lỗi khi đọc/ghi/xóa credential | Báo lỗi và giữ nguyên metadata. Khôi phục các credential đã đổi trong cùng thao tác nếu cần. |
 | SwiftData trả lỗi sau khi Keychain đã thay đổi | Rollback context và khôi phục credential trước đó. Nếu khôi phục thất bại, thông báo yêu cầu người dùng kiểm tra lại credential. |
+| Không đọc được SSH key hoặc dữ liệu rỗng, chỉ có khoảng trắng hay không phải UTF-8 | Báo lỗi đọc Keychain và dừng trước khi xác thực SFTP. Chỉ báo thiếu khóa khi Keychain trả về `errSecItemNotFound`. |
 | Connection trỏ tới `sshKeyId` đã bị xóa khỏi Keychain | Báo lỗi rõ ràng khi kết nối, yêu cầu chọn lại SSH key mới. |
 | SFTP dùng port khác 22 | `displayHost` hiển thị `host:port`; port 22 chỉ hiển thị `host`. |
 

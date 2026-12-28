@@ -2,7 +2,7 @@
 id: SPEC-08
 title: Integrated SSH Terminal (SwiftTerm)
 status: active
-last_updated: 2026-11-26
+last_updated: 2026-12-28
 related_files:
   - macSCP/Data/SFTP/Engine/SSHConnection.swift
   - macSCP/Data/SFTP/Engine/SSHShellChannelHandler.swift
@@ -71,6 +71,7 @@ Thiết kế này loại bỏ hoàn toàn phụ thuộc `Terminal.app` / `NSAppl
 | Tình huống | Hành vi mong đợi |
 | :--- | :--- |
 | Kết nối là S3 hoặc Local | Không áp dụng SSH Terminal. |
+| Lỗi đọc SSH key từ Keychain | Dừng trước bước xác thực, hiển thị lỗi đọc Keychain và cho phép thử kết nối lại. |
 | SSH Private Key bị xóa khỏi Keychain | Hiển thị banner lỗi rõ ràng trong cửa sổ Terminal, không crash. |
 | Host key thay đổi (nghi ngờ MITM) | `KnownHostsServerAuthDelegate` từ chối kết nối và hiển thị chi tiết fingerprint mismatch. |
 | `initialPath` chứa ký tự đặc biệt hoặc `\n`/`\r`/`\0` | Ký tự điều khiển bị từ chối (`nil`); đường dẫn hợp lệ được escape single-quote chuẩn POSIX. |

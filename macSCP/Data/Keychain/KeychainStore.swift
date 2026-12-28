@@ -8,8 +8,14 @@
 import Foundation
 import Security
 
-enum KeychainStore {
-    static func save(_ data: Data, service: String, account: String) throws {
+nonisolated protocol KeychainStoreProtocol: Sendable {
+    func save(_ data: Data, service: String, account: String) throws
+    func readIfPresent(service: String, account: String) throws -> Data?
+    func delete(service: String, account: String) throws
+}
+
+nonisolated struct KeychainStore: KeychainStoreProtocol {
+    func save(_ data: Data, service: String, account: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -28,11 +34,7 @@ enum KeychainStore {
         }
     }
 
-    static func read(service: String, account: String) -> Data? {
-        try? readIfPresent(service: service, account: account)
-    }
-
-    static func readIfPresent(service: String, account: String) throws -> Data? {
+    func readIfPresent(service: String, account: String) throws -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -52,7 +54,7 @@ enum KeychainStore {
         return data
     }
 
-    static func update(_ data: Data, service: String, account: String) throws {
+    func update(_ data: Data, service: String, account: String) throws {
         let status = updateItem(data, service: service, account: account)
 
         if status == errSecItemNotFound {
@@ -66,7 +68,7 @@ enum KeychainStore {
         }
     }
 
-    private static func updateItem(
+    private func updateItem(
         _ data: Data,
         service: String,
         account: String,
@@ -87,7 +89,7 @@ enum KeychainStore {
         return SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
     }
 
-    static func delete(service: String, account: String) throws {
+    func delete(service: String, account: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

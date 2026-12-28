@@ -2,8 +2,10 @@
 id: SPEC-09
 title: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-28
 related_files:
+  - macSCP/Data/Keychain/KeychainStore.swift
+  - macSCP/Data/Keychain/SSHKeyStorageService.swift
   - .github/workflows/release.yml
   - .github/scripts/notarize-release-dmg.sh
   - create-dmg.sh
@@ -58,6 +60,7 @@ Gồm 4 tab (`SettingsTab`):
 ---
 
 ## 3. Data Models & Contracts
+- **`SSHKeyStorageService`** dùng `KeychainStoreProtocol` để lưu, đọc và xóa khóa. Chỉ trả `nil` khi không tìm thấy mục. Lỗi đọc và dữ liệu rỗng, toàn khoảng trắng hoặc không phải UTF-8 trả `AppError.keychainReadFailed`. Nếu ghi hoặc xóa thất bại, giữ nguyên metadata.
 - **`InactivityTimeout`**: Enum `Int` (`60`, `300`, `900`, `1800`, `3600`).
 - **`BiometricAuthServiceProtocol`**: Trừu tượng hóa `LAContext` để kiểm tra khả dụng sinh trắc học và thực hiện `authenticate(reason:)`.
 - **`UserDefaults` Keys:**
@@ -96,6 +99,7 @@ Gồm 4 tab (`SettingsTab`):
 ---
 
 ## 7. Acceptance Criteria
+- [ ] Unit test SSH key dùng kho trong bộ nhớ và metadata tách biệt. Để kiểm tra lưu, đọc lại và xóa trên macOS, đặt `MACSCP_RUN_KEYCHAIN_TESTS=1` trong môi trường Test của scheme rồi chạy `SSHKeychainIntegrationTests`. Test dùng service và dữ liệu riêng.
 - [ ] Bật App Lock khóa toàn bộ cửa sổ khi mở lại app; tắt App Lock yêu cầu xác thực thành công.
 - [ ] Cả 4 tab trong Settings lưu và áp dụng thay đổi ngay lập tức.
 - [ ] Menu **Check for Updates…** đọc feed trong `SUFeedURL` và có thể cài bản cập nhật đã ký từ GitHub Releases.
@@ -108,4 +112,5 @@ Gồm 4 tab (`SettingsTab`):
 
 ## 8. Known Gaps & Technical Debt
 
+- [TD-044](../technical-debt.md#td-044) — Xác minh lưu SSH key trong app host trên macOS.
 - v1.0.1 đã hoàn thành kiểm tra Developer ID và notarization cho bản phát hành công khai. [TD-043](../technical-debt.md#td-043)

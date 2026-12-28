@@ -10,16 +10,19 @@ import Foundation
 final class SSHKeyStorageService: SSHKeyRepositoryProtocol, @unchecked Sendable {
     static let shared = SSHKeyStorageService()
 
+    private let store: KeychainStoreProtocol
     private let service: String
     private let metadataKey: String
     private let userDefaults: UserDefaults
     private let lock = NSLock()
 
     internal init(
+        store: KeychainStoreProtocol = KeychainStore(),
         service: String = AppConstants.keychainSSHKeyService,
         metadataKey: String = "com.macSCP.sshKeyItems",
         userDefaults: UserDefaults = .standard
     ) {
+        self.store = store
         self.service = service
         self.metadataKey = metadataKey
         self.userDefaults = userDefaults
@@ -43,9 +46,12 @@ final class SSHKeyStorageService: SSHKeyRepositoryProtocol, @unchecked Sendable 
         lock.lock()
         defer { lock.unlock() }
 
-        guard let data = KeychainStore.read(service: service, account: keyId.uuidString),
-              let keyString = String(data: data, encoding: .utf8) else {
+        guard let data = try store.readIfPresent(service: service, account: keyId.uuidString) else {
             return nil
+        }
+        guard let keyString = String(data: data, encoding: .utf8),
+              !keyString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AppError.keychainReadFailed
         }
 
         return keyString
@@ -79,7 +85,7 @@ final class SSHKeyStorageService: SSHKeyRepositoryProtocol, @unchecked Sendable 
             throw AppError.keychainSaveFailed
         }
 
-        try KeychainStore.save(keyData, service: service, account: keyId.uuidString)
+        try store.save(keyData, service: service, account: keyId.uuidString)
 
         // Save metadata
         var currentItems = loadMetadata()
@@ -94,7 +100,7 @@ final class SSHKeyStorageService: SSHKeyRepositoryProtocol, @unchecked Sendable 
         lock.lock()
         defer { lock.unlock() }
 
-        try KeychainStore.delete(service: service, account: id.uuidString)
+        try store.delete(service: service, account: id.uuidString)
 
         var currentItems = loadMetadata()
         currentItems.removeAll { $0.id == id }

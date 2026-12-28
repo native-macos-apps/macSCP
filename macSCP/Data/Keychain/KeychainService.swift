@@ -10,6 +10,7 @@ import Foundation
 final class KeychainService: KeychainServiceProtocol, Sendable {
     static let shared = KeychainService()
 
+    private let store = KeychainStore()
     private let service = AppConstants.keychainService
     private let s3Service = AppConstants.keychainS3Service
 
@@ -21,7 +22,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
         guard let passwordData = password.data(using: .utf8) else {
             throw AppError.keychainSaveFailed
         }
-        try KeychainStore.save(passwordData, service: service, account: connectionId.uuidString)
+        try store.save(passwordData, service: service, account: connectionId.uuidString)
         logDebug("Password saved for connection: \(connectionId)", category: .keychain)
     }
 
@@ -30,7 +31,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
     }
 
     func readPassword(for connectionId: UUID) throws -> String? {
-        guard let data = try KeychainStore.readIfPresent(service: service, account: connectionId.uuidString) else {
+        guard let data = try store.readIfPresent(service: service, account: connectionId.uuidString) else {
             return nil
         }
         guard let password = String(data: data, encoding: .utf8) else {
@@ -40,7 +41,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
     }
 
     func deletePassword(for connectionId: UUID) throws {
-        try KeychainStore.delete(service: service, account: connectionId.uuidString)
+        try store.delete(service: service, account: connectionId.uuidString)
         logDebug("Password deleted for connection: \(connectionId)", category: .keychain)
     }
 
@@ -48,7 +49,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
         guard let passwordData = password.data(using: .utf8) else {
             throw AppError.keychainSaveFailed
         }
-        try KeychainStore.update(passwordData, service: service, account: connectionId.uuidString)
+        try store.update(passwordData, service: service, account: connectionId.uuidString)
         logDebug("Password updated for connection: \(connectionId)", category: .keychain)
     }
 
@@ -62,7 +63,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
         guard let credentialsData = try? JSONEncoder().encode(credentials) else {
             throw AppError.keychainSaveFailed
         }
-        try KeychainStore.save(credentialsData, service: s3Service, account: connectionId.uuidString)
+        try store.save(credentialsData, service: s3Service, account: connectionId.uuidString)
         logDebug("S3 credentials saved for connection: \(connectionId)", category: .keychain)
     }
 
@@ -71,7 +72,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
     }
 
     func readS3Credentials(for connectionId: UUID) throws -> S3Credentials? {
-        guard let data = try KeychainStore.readIfPresent(service: s3Service, account: connectionId.uuidString) else {
+        guard let data = try store.readIfPresent(service: s3Service, account: connectionId.uuidString) else {
             return nil
         }
         guard let credentials = try? JSONDecoder().decode(S3Credentials.self, from: data) else {
@@ -81,7 +82,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
     }
 
     func deleteS3Credentials(for connectionId: UUID) throws {
-        try KeychainStore.delete(service: s3Service, account: connectionId.uuidString)
+        try store.delete(service: s3Service, account: connectionId.uuidString)
         logDebug("S3 credentials deleted for connection: \(connectionId)", category: .keychain)
     }
 
@@ -89,7 +90,7 @@ final class KeychainService: KeychainServiceProtocol, Sendable {
         guard let credentialsData = try? JSONEncoder().encode(credentials) else {
             throw AppError.keychainSaveFailed
         }
-        try KeychainStore.update(credentialsData, service: s3Service, account: connectionId.uuidString)
+        try store.update(credentialsData, service: s3Service, account: connectionId.uuidString)
         logDebug("S3 credentials updated for connection: \(connectionId)", category: .keychain)
     }
 
