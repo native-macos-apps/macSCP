@@ -7,21 +7,17 @@
 
 set -eo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 APP_NAME="macSCP"
 APP_BUNDLE="${APP_NAME}.app"
 SCHEME="macSCP (Local)"
 CONFIGURATION="Local"
-OUTPUT_DIR="${PROJECT_DIR}/build"
-# Stage Xcode products separately from the app that users launch.
-PRODUCTS_ROOT="${OUTPUT_DIR}/.products"
 XCODE_PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 XCODE_ARGS=(
     -project "${PROJECT_DIR}/macSCP.xcodeproj"
     -scheme "${SCHEME}"
     -configuration "${CONFIGURATION}"
     -skipPackageUpdates
-    "SYMROOT=${PRODUCTS_ROOT}"
 )
 
 INSTALL=false
@@ -74,21 +70,11 @@ if command -v xcpretty >/dev/null 2>&1; then
 fi
 PATH="${XCODE_PATH}" /usr/bin/xcodebuild build "${XCODE_ARGS[@]}" 2>&1 | "${BUILD_FORMATTER}"
 
-APP_SOURCE="${PRODUCTS_ROOT}/${CONFIGURATION}/${APP_BUNDLE}"
-
-if [ ! -d "${APP_SOURCE}" ]; then
-    echo "❌ Build product not found at: ${APP_SOURCE}"
-    exit 1
-fi
-
-mkdir -p "${OUTPUT_DIR}"
-LOCAL_APP="${OUTPUT_DIR}/${APP_BUNDLE}"
-rm -rf "${LOCAL_APP}"
-cp -R "${APP_SOURCE}" "${OUTPUT_DIR}/"
+LOCAL_APP="$("$PROJECT_DIR/scripts/xcode-app-path.sh" "$CONFIGURATION")"
 
 echo ""
 echo "✅ Build succeeded!"
-echo "📍 App bundle copied to: ${LOCAL_APP}"
+echo "📍 App bundle: ${LOCAL_APP}"
 
 if [ "${INSTALL}" = true ]; then
     echo "📦 Installing to /Applications/${APP_BUNDLE}..."

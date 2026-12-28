@@ -46,7 +46,7 @@ unset APPLE_DEVELOPER_ID_P12_BASE64 APPLE_DEVELOPER_ID_P12_PASSWORD
 unset APPLE_NOTARY_APPLE_ID APPLE_NOTARY_APP_SPECIFIC_PASSWORD APPLE_NOTARY_KEY_BASE64 APPLE_NOTARY_KEY_ID APPLE_NOTARY_ISSUER_ID
 
 MACSCP_SIGNING_IDENTITY="$identity" MACSCP_SIGNING_TEAM="$team" MACSCP_SIGNING_PROFILE= ./create-dmg.sh
-app="build/.products/Release/macSCP.app"
+app="$(./scripts/xcode-app-path.sh Release)"
 codesign --verify --strict -R="certificate leaf = H\"$identity\"" "$app"
 bundle_id="$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")"
 dmg="macSCP-${MACSCP_VERSION:?Set MACSCP_VERSION}.dmg"

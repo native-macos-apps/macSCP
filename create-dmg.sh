@@ -17,7 +17,6 @@ build_number="${MACSCP_BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
 
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/macscp-dmg.XXXXXXXX")
 trap 'rm -rf "$work_dir"' EXIT
-products="$PWD/build/.products"
 package_args=()
 if [ -n "${MACSCP_SOURCE_PACKAGES_DIR:-}" ]; then
     package_args=(-clonedSourcePackagesDirPath "$MACSCP_SOURCE_PACKAGES_DIR")
@@ -58,7 +57,6 @@ xcodebuild build \
     -onlyUsePackageVersionsFromResolvedFile \
     ${package_args[@]+"${package_args[@]}"} \
     ARCHS="arm64 x86_64" \
-    SYMROOT="$products" \
     MARKETING_VERSION="$version" \
     CURRENT_PROJECT_VERSION="$build_number" \
     CODE_SIGN_IDENTITY="$signing_identity" \
@@ -72,7 +70,7 @@ xcodebuild build \
     OTHER_CODE_SIGN_FLAGS="$code_sign_flags" \
     MACSCP_RELEASE_PROVISIONING_PROFILE="$signing_profile"
 
-app="$products/Release/macSCP.app"
+app="$(./scripts/xcode-app-path.sh Release)"
 architectures=" $(lipo -archs "$app/Contents/MacOS/macSCP") "
 if [[ "$architectures" != *" arm64 "* || "$architectures" != *" x86_64 "* ]]; then
     echo "The release app must contain both arm64 and x86_64 executables." >&2

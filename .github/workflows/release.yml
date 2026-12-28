@@ -85,7 +85,7 @@ jobs:
               exit 1
             fi
             # Keep the app source at the tag and use the packaging scripts from this workflow revision.
-            git restore --source="$GITHUB_WORKFLOW_SHA" -- create-dmg.sh .github/scripts/notarize-release-dmg.sh
+            git restore --source="$GITHUB_WORKFLOW_SHA" -- create-dmg.sh scripts/xcode-app-path.sh .github/scripts/notarize-release-dmg.sh
           fi
 
       - name: Build Apple Development-signed app and create test DMG
@@ -145,7 +145,8 @@ jobs:
 
           MACSCP_SIGNING_IDENTITY="$identity" MACSCP_SIGNING_TEAM="$team" \
             MACSCP_SIGNING_PROFILE="$profile_uuid" ./create-dmg.sh
-          cmp "$installed_profile" "build/.products/Release/$APP_NAME.app/Contents/embedded.provisionprofile"
+          app="$(./scripts/xcode-app-path.sh Release)"
+          cmp "$installed_profile" "$app/Contents/embedded.provisionprofile"
 
       - name: Build, sign, and notarize release DMG
         id: dmg
@@ -190,7 +191,7 @@ jobs:
           SIGN_UPDATE="$RUNNER_TEMP/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
           ED_SIGNATURE=$(printf '%s\n' "$SPARKLE_PRIVATE_KEY" | "$SIGN_UPDATE" --ed-key-file - -p "$DMG_NAME")
           test -n "$ED_SIGNATURE"
-          APP_PLIST="build/.products/Release/$APP_NAME.app/Contents/Info.plist"
+          APP_PLIST="$(./scripts/xcode-app-path.sh Release)/Contents/Info.plist"
           DMG_SIZE=$(stat -f%z "$DMG_NAME")
           MINIMUM_SYSTEM_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$APP_PLIST")
 
