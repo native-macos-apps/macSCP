@@ -1,8 +1,8 @@
 #!/bin/bash
 # ==============================================================================
 # macSCP Local Build Script
-# Builds macSCP using the 'macSCP (Local)' scheme and 'Local' configuration
-# (Ad-hoc signing / Sign to Run Locally - no Apple Developer Team needed).
+# Builds macSCP using the 'macSCP' scheme and 'Debug' configuration
+# (signed with the configured Apple Development team).
 # ==============================================================================
 
 set -eo pipefail
@@ -10,14 +10,16 @@ set -eo pipefail
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 APP_NAME="macSCP"
 APP_BUNDLE="${APP_NAME}.app"
-SCHEME="macSCP (Local)"
-CONFIGURATION="Local"
+SCHEME="macSCP"
+CONFIGURATION="Debug"
 XCODE_PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 XCODE_ARGS=(
     -project "${PROJECT_DIR}/macSCP.xcodeproj"
     -scheme "${SCHEME}"
     -configuration "${CONFIGURATION}"
     -skipPackageUpdates
+    -disableAutomaticPackageResolution
+    -onlyUsePackageVersionsFromResolvedFile
 )
 
 INSTALL=false

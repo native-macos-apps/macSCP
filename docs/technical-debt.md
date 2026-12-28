@@ -26,7 +26,7 @@ Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này
 
 **Ưu tiên** P2 · **Trạng thái** Đang mở
 
-[build-local.sh:12](../build-local.sh#L12) yêu cầu scheme `macSCP (Local)`. [.gitignore:43](../.gitignore#L43) loại thư mục dự án khỏi các tệp mới được theo dõi, nên bản checkout mới có thể thiếu scheme dù đã có project và script. Theo dõi tệp shared scheme và xác nhận `./build-local.sh` từ một checkout mới.
+[build-local.sh:13](../build-local.sh#L13) yêu cầu scheme `macSCP`. [.gitignore:43](../.gitignore#L43) loại thư mục dự án khỏi các tệp mới được theo dõi, nên bản checkout mới có thể thiếu shared scheme dù đã có project và script. Theo dõi tệp shared scheme `macSCP.xcscheme` và xác nhận `./build-local.sh` từ một checkout mới.
 
 ### TD-004
 
