@@ -2,7 +2,7 @@
 id: SPEC-00
 title: Kiến trúc Tổng thể MacSCP
 status: active
-last_updated: 2026-12-08
+last_updated: 2026-12-28
 related_files:
   - MacSCP/App/MacSCPApp.swift
   - MacSCP/App/DependencyContainer.swift
@@ -99,7 +99,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 ## 6. Nguyên tắc Thiết kế & Invariants
 1. **100% Local & Private:** `AnalyticsService` chỉ ghi log debug cục bộ. Số lượt mở app, ngày mở đầu tiên, tổng kết nối đã tạo và tổng tệp đã truyền được lưu trong một bản ghi UserDefaults. Lần đầu dùng định dạng mới, service đọc các giá trị từ khóa cũ và ghi bản ghi khi cập nhật số liệu.
 2. **Sandbox-Safe:** Ứng dụng chạy trong macOS App Sandbox; truy cập local filesystem phải qua `LocalBookmarkService` (Security-Scoped Bookmarks) và SSH key dùng Keychain-backed `SSHKeyStorageService` (không phụ thuộc đường dẫn `~/.ssh/` legacy).
-3. **Protocol Abstraction:** Tầng Browser và Transfer tương tác với SFTP, S3 và Local thông qua `FileRepositoryProtocol` (hỗ trợ cả file transfer và `FileStreamReader`/`writeStream`).
+3. **Protocol Abstraction:** `DependencyContainer.makeFileSession(for:password:)` chọn Local, SFTP hoặc S3. Mỗi lần gọi tạo một phiên riêng. `FileSessionProtocol` cung cấp repository và quản lý kết nối. `BrowserSessionProtocol` bổ sung điều hướng và URL S3. Editor dùng API văn bản của repository. Transfer dùng repository của pane và API stream khi truyền theo khối.
 4. **Concurrency Safety:** Toàn bộ ViewModel chạy trên `@MainActor` với `@Observable`; các session mạng (`SFTPSession`, `S3Session`) tách biệt xử lý I/O nền bằng `actor` / `async-await`.
 
 ---

@@ -2,7 +2,7 @@
 id: SPEC-01
 title: Dual-Pane Commander Workspace
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-28
 related_files:
   - MacSCP/Features/Commander/CommanderWorkspaceView.swift
   - MacSCP/Features/Commander/CommanderViewModel.swift
@@ -32,7 +32,7 @@ Không gian làm việc chính của MacSCP thiết kế theo mô hình **Dual-P
 - Người dùng có thể chuyển đổi nguồn của bất kỳ pane nào qua `CommanderPaneHeaderView`:
   - **Local:** Chuyển sang duyệt máy cục bộ (`switchToLocal`).
   - **Servers:** Hiển thị danh sách kết nối (`switchToServers`) kèm tìm kiếm nhanh (`serverSearchText`).
-  - **Remote (`Connection`):** Kết nối SFTP hoặc S3 trực tiếp ngay trong pane đó.
+  - **Remote (`Connection`):** Tạo Browser qua `DependencyContainer.makeFileBrowserViewModel` và kết nối SFTP hoặc S3 trong pane. Mỗi pane sở hữu một session độc lập.
 - Hỗ trợ bật/tắt chế độ 2 khung (`isDualPane`) và theo dõi khung đang active (`activePanePosition`: `.left` / `.right`).
 - Khi chỉ hiển thị một pane, nút chuyển pane trên thanh công cụ co theo chiều rộng tự nhiên của hai nhãn, tối đa 180 pt.
 - Khi cửa sổ Commander đang hoạt động, `Cmd+Shift+N` mở hộp thoại tạo thư mục nhóm kết nối, giống nút New Folder trên thanh công cụ. `Cmd+R` tải lại danh sách tệp hoặc kết nối trong pane đang hoạt động. Hai phím tắt bị vô hiệu khi ứng dụng khóa.

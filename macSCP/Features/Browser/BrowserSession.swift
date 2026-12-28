@@ -7,12 +7,18 @@
 
 import Foundation
 
-protocol BrowserSessionProtocol: Sendable {
+protocol FileSessionProtocol: Sendable {
+    var repository: FileRepositoryProtocol { get }
     var logCategory: LogCategory { get }
+
+    func connect() async throws
+    func disconnect() async
+}
+
+protocol BrowserSessionProtocol: FileSessionProtocol {
     var isLocal: Bool { get }
 
     func connect(initialPath: String) async throws -> String
-    func disconnect() async
     func resolveCurrentPath(afterListing path: String, fallback: String) async -> String
     func homePath() -> String
     func s3ObjectURL(for path: String) async throws -> URL
@@ -20,6 +26,10 @@ protocol BrowserSessionProtocol: Sendable {
 }
 
 extension BrowserSessionProtocol {
+    func connect() async throws {
+        _ = try await connect(initialPath: "/")
+    }
+
     func s3ObjectURL(for path: String) async throws -> URL {
         throw AppError.notConnected
     }
@@ -30,6 +40,7 @@ extension BrowserSessionProtocol {
 }
 
 struct LocalBrowserSession: BrowserSessionProtocol {
+    let repository: FileRepositoryProtocol
     let logCategory: LogCategory = .local
     let isLocal: Bool = true
 
@@ -52,6 +63,7 @@ struct LocalBrowserSession: BrowserSessionProtocol {
 }
 
 struct SFTPBrowserSession: BrowserSessionProtocol {
+    let repository: FileRepositoryProtocol
     let connection: Connection
     let password: String
     let session: SFTPSessionProtocol
@@ -101,6 +113,7 @@ struct SFTPBrowserSession: BrowserSessionProtocol {
 }
 
 struct S3BrowserSession: BrowserSessionProtocol {
+    let repository: FileRepositoryProtocol
     let connection: Connection
     let secretAccessKey: String
     let session: S3SessionProtocol

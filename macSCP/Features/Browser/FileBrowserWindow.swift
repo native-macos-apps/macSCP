@@ -77,23 +77,10 @@ struct FileBrowserWindow: View {
             s3Endpoint: data.s3Endpoint
         )
 
-        if data.connectionType == .s3 {
-            // S3 connection
-            let s3Session = container.makeS3Session()
-            viewModel = container.makeS3FileBrowserViewModel(
-                connection: connection,
-                s3Session: s3Session,
-                secretAccessKey: data.s3SecretAccessKey ?? data.password
-            )
-        } else {
-            // SFTP connection
-            let sftpSession = container.makeSFTPSession()
-            viewModel = container.makeFileBrowserViewModel(
-                connection: connection,
-                sftpSession: sftpSession,
-                password: data.password
-            )
-        }
+        viewModel = container.makeFileBrowserViewModel(
+            connection: connection,
+            password: data.s3SecretAccessKey ?? data.password
+        )
     }
 }
 

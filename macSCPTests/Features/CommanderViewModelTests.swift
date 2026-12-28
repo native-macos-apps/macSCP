@@ -103,14 +103,23 @@ final class CommanderViewModelTests: XCTestCase {
 
     // MARK: - Session Cleanup & Race Condition Tests
 
+    private func makeRemoteBrowser(_ connection: Connection, session: MockSFTPSession) -> FileBrowserViewModel {
+        FileBrowserViewModel(
+            connection: connection,
+            session: SFTPBrowserSession(
+                repository: container.makeFileRepository(session: session),
+                connection: connection, password: "secret", session: session,
+                sshKeyRepository: container.sshKeyRepository
+            ),
+            clipboardService: container.clipboardService,
+            password: "secret"
+        )
+    }
+
     func testSwitchToLocalDisconnectsPreviousRemoteSessionWithoutDisconnectingNewLocalVM() async throws {
         let mockSession = MockSFTPSession()
         let connection = Connection(name: "Test SFTP", host: "example.com", username: "root")
-        let remoteVM = container.makeFileBrowserViewModel(
-            connection: connection,
-            sftpSession: mockSession,
-            password: "secret"
-        )
+        let remoteVM = makeRemoteBrowser(connection, session: mockSession)
         sut.rightPane.contentType = .remote(connection)
         sut.rightPane.browserViewModel = remoteVM
 
@@ -131,11 +140,7 @@ final class CommanderViewModelTests: XCTestCase {
     func testSwitchToServersDisconnectsPreviousRemoteSession() async throws {
         let mockSession = MockSFTPSession()
         let connection = Connection(name: "Test SFTP", host: "example.com", username: "root")
-        let remoteVM = container.makeFileBrowserViewModel(
-            connection: connection,
-            sftpSession: mockSession,
-            password: "secret"
-        )
+        let remoteVM = makeRemoteBrowser(connection, session: mockSession)
         sut.leftPane.contentType = .remote(connection)
         sut.leftPane.browserViewModel = remoteVM
 
@@ -154,11 +159,7 @@ final class CommanderViewModelTests: XCTestCase {
     func testDisconnectClearsPaneImmediatelyAndDisconnectsSession() async throws {
         let mockSession = MockSFTPSession()
         let connection = Connection(name: "Test SFTP", host: "example.com", username: "root")
-        let remoteVM = container.makeFileBrowserViewModel(
-            connection: connection,
-            sftpSession: mockSession,
-            password: "secret"
-        )
+        let remoteVM = makeRemoteBrowser(connection, session: mockSession)
         sut.rightPane.contentType = .remote(connection)
         sut.rightPane.browserViewModel = remoteVM
 

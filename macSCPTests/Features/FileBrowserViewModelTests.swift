@@ -33,8 +33,10 @@ final class FileBrowserViewModelTests: XCTestCase {
 
         sut = FileBrowserViewModel(
             connection: testConnection,
-            sftpSession: mockSFTPSession,
-            fileRepository: mockFileRepository,
+            session: SFTPBrowserSession(
+                repository: mockFileRepository, connection: testConnection, password: "testpass",
+                session: mockSFTPSession, sshKeyRepository: SSHKeyStorageService.shared
+            ),
             clipboardService: mockClipboardService,
             password: "testpass"
         )
@@ -70,8 +72,10 @@ final class FileBrowserViewModelTests: XCTestCase {
         let session = MockSFTPSession(error: AppError.authenticationFailed)
         let browser = FileBrowserViewModel(
             connection: testConnection,
-            sftpSession: session,
-            fileRepository: mockFileRepository,
+            session: SFTPBrowserSession(
+                repository: mockFileRepository, connection: testConnection, password: "testpass",
+                session: session, sshKeyRepository: SSHKeyStorageService.shared
+            ),
             clipboardService: mockClipboardService,
             password: "testpass"
         )
@@ -125,8 +129,10 @@ final class FileBrowserViewModelTests: XCTestCase {
         await sut.connect()
         sut = FileBrowserViewModel(
             connection: testConnection,
-            sftpSession: mockSFTPSession,
-            fileRepository: mockFileRepository,
+            session: SFTPBrowserSession(
+                repository: mockFileRepository, connection: testConnection, password: "testpass",
+                session: mockSFTPSession, sshKeyRepository: SSHKeyStorageService.shared
+            ),
             clipboardService: mockClipboardService,
             password: "testpass"
         )
@@ -228,10 +234,12 @@ final class FileBrowserViewModelTests: XCTestCase {
         )
         let s3ViewModel = FileBrowserViewModel(
             connection: connection,
-            s3Session: mockS3Session,
-            fileRepository: mockFileRepository,
+            session: S3BrowserSession(
+                repository: mockFileRepository, connection: connection,
+                secretAccessKey: "secret", session: mockS3Session
+            ),
             clipboardService: mockClipboardService,
-            secretAccessKey: "secret"
+            password: "secret"
         )
 
         let url = try await s3ViewModel.s3ObjectURL(for: file)
@@ -255,10 +263,12 @@ final class FileBrowserViewModelTests: XCTestCase {
         )
         let s3ViewModel = FileBrowserViewModel(
             connection: connection,
-            s3Session: mockS3Session,
-            fileRepository: mockFileRepository,
+            session: S3BrowserSession(
+                repository: mockFileRepository, connection: connection,
+                secretAccessKey: "secret", session: mockS3Session
+            ),
             clipboardService: mockClipboardService,
-            secretAccessKey: "secret"
+            password: "secret"
         )
 
         let url = try await s3ViewModel.s3PresignedURL(for: file)

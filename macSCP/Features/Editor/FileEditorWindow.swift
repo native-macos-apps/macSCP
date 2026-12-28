@@ -10,13 +10,13 @@ import SwiftUI
 struct FileEditorWindow: View {
     let windowId: String
     @State private var viewModel: FileEditorViewModel?
-    @State private var isConnecting = true
+    @State private var attempt = 0
     @State private var connectionError: AppError?
     @State private var showMissingDataError = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Group {
+        ZStack {
             if showMissingDataError {
                 VStack(spacing: 16) {
                     Image(systemName: "exclamationmark.triangle")
@@ -41,22 +41,22 @@ struct FileEditorWindow: View {
                     }
             } else if let error = connectionError {
                 ErrorView(error: error) {
-                    Task {
-                        await initializeViewModel()
-                    }
+                    connectionError = nil
+                    attempt += 1
                 }
             } else {
                 LoadingView(message: "Connecting...")
-                    .task {
-                        await initializeViewModel()
-                    }
             }
+        }
+        .task(id: attempt) {
+            guard viewModel == nil else { return }
+            await initializeViewModel()
         }
         .frame(minWidth: WindowSize.fileEditor.width, minHeight: WindowSize.fileEditor.height)
         .onDisappear {
             WindowManager.shared.removeFileEditorData(for: windowId)
-            Task {
-                await viewModel?.cleanup()
+            if let viewModel {
+                Task { await viewModel.cleanup() }
             }
         }
     }
@@ -71,66 +71,35 @@ struct FileEditorWindow: View {
             return
         }
 
-        let container = DependencyContainer.shared
-
+        let session = DependencyContainer.shared.makeFileSession(
+            for: data.connection, password: data.password
+        )
         do {
-            let fileRepository: FileRepositoryProtocol
-            var s3Session: S3SessionProtocol?
-            var sftpSession: SFTPSessionProtocol?
+            viewModel = try await Self.makeViewModel(for: data, session: session)
+        } catch {
+            guard !Task.isCancelled else { return }
+            logError("Failed to connect for editor: \(error)", category: session.logCategory)
+            connectionError = AppError.from(error)
+        }
+    }
 
-            if data.connectionType == .s3 {
-                // S3 connection
-                let session = container.makeS3Session()
-                try await session.connect(
-                    accessKeyId: data.username,
-                    secretAccessKey: data.password,
-                    region: data.s3Region ?? "us-east-1",
-                    bucket: data.s3Bucket ?? "",
-                    endpoint: data.s3Endpoint
-                )
-                fileRepository = container.makeS3FileRepository(session: session)
-                s3Session = session
-            } else {
-                // SFTP connection
-                let session = container.makeSFTPSession()
-                switch data.authMethod {
-                case .password:
-                    try await session.connect(
-                        host: data.host,
-                        port: data.port,
-                        username: data.username,
-                        password: data.password
-                    )
-                case .privateKey:
-                    guard let keyId = data.sshKeyId else {
-                        throw AppError.connectionFailed("No SSH key selected for this connection. Please edit the connection and select an SSH key.")
-                    }
-                    guard let privateKeyContent = try SSHKeyStorageService.shared.getPrivateKeyContent(for: keyId), !privateKeyContent.isEmpty else {
-                        throw AppError.connectionFailed("SSH key was not found in Keychain. Please edit the connection and re-select or import an SSH key.")
-                    }
-                    try await session.connect(
-                        host: data.host,
-                        port: data.port,
-                        username: data.username,
-                        privateKeyContent: privateKeyContent,
-                        passphrase: data.password.isEmpty ? nil : data.password
-                    )
-                }
-                fileRepository = container.makeFileRepository(session: session)
-                sftpSession = session
-            }
-
-            viewModel = FileEditorViewModel(
+    @MainActor
+    static func makeViewModel(
+        for data: FileEditorWindowData, session: FileSessionProtocol
+    ) async throws -> FileEditorViewModel {
+        do {
+            try Task.checkCancellation()
+            try await session.connect()
+            try Task.checkCancellation()
+            return FileEditorViewModel(
                 filePath: data.filePath,
                 fileName: data.fileName,
                 initialContent: data.content,
-                fileRepository: fileRepository,
-                s3Session: s3Session,
-                sftpSession: sftpSession
+                session: session
             )
         } catch {
-            logError("Failed to connect for editor: \(error)", category: data.connectionType == .s3 ? .s3 : .sftp)
-            connectionError = AppError.from(error)
+            await session.disconnect()
+            throw error
         }
     }
 }

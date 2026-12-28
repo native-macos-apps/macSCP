@@ -31,38 +31,25 @@ final class FileEditorViewModel {
     var isWholeWord: Bool = false
 
     // MARK: - Dependencies
-    private let fileRepository: FileRepositoryProtocol
-    private let s3Session: S3SessionProtocol?
-    private let sftpSession: SFTPSessionProtocol?
+    private let session: FileSessionProtocol
 
     // MARK: - Initialization
     init(
         filePath: String,
         fileName: String,
         initialContent: String,
-        fileRepository: FileRepositoryProtocol,
-        s3Session: S3SessionProtocol? = nil,
-        sftpSession: SFTPSessionProtocol? = nil
+        session: FileSessionProtocol
     ) {
         self.filePath = filePath
         self.fileName = fileName
         self.content = initialContent
         self.savedContent = initialContent
-        self.fileRepository = fileRepository
-        self.s3Session = s3Session
-        self.sftpSession = sftpSession
+        self.session = session
     }
 
     // MARK: - Cleanup
     func cleanup() async {
-        if let s3Session = s3Session {
-            await s3Session.disconnect()
-            logInfo("S3 session disconnected for editor", category: .s3)
-        }
-        if let sftpSession = sftpSession {
-            await sftpSession.disconnect()
-            logInfo("SFTP session disconnected for editor", category: .sftp)
-        }
+        await session.disconnect()
     }
 
     // MARK: - Computed Properties
@@ -108,14 +95,14 @@ final class FileEditorViewModel {
         state = .loading
 
         do {
-            try await fileRepository.writeFileContent(snapshot, to: filePath)
+            try await session.repository.writeFileContent(snapshot, to: filePath)
             savedContent = snapshot
             state = .success(())
             AnalyticsService.trackFileSaved(fileExtension: (fileName as NSString).pathExtension)
-            logInfo("File saved: \(fileName)", category: s3Session != nil ? .s3 : .sftp)
+            logInfo("File saved: \(fileName)", category: session.logCategory)
             return true
         } catch {
-            logError("Failed to save file: \(error)", category: .sftp)
+            logError("Failed to save file: \(error)", category: session.logCategory)
             let appError = AppError.from(error)
             state = .error(appError)
             self.error = appError
@@ -130,15 +117,15 @@ final class FileEditorViewModel {
         state = .loading
 
         do {
-            let reloaded = try await fileRepository.readFileContent(at: filePath)
+            let reloaded = try await session.repository.readFileContent(at: filePath)
             if content == snapshot {
                 content = reloaded
                 savedContent = reloaded
             }
             state = .success(())
-            logInfo("File reloaded: \(fileName)", category: .sftp)
+            logInfo("File reloaded: \(fileName)", category: session.logCategory)
         } catch {
-            logError("Failed to reload file: \(error)", category: .sftp)
+            logError("Failed to reload file: \(error)", category: session.logCategory)
             state = .error(AppError.from(error))
             self.error = AppError.from(error)
         }

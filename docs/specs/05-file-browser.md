@@ -2,8 +2,10 @@
 id: SPEC-05
 title: File Browser, Local Access, Quick Look & File Info
 status: active
-last_updated: 2026-12-14
+last_updated: 2026-12-28
 related_files:
+  - MacSCP/Features/Browser/BrowserSession.swift
+  - MacSCP/App/DependencyContainer.swift
   - MacSCP/Features/Browser/FileBrowserViewModel.swift
   - MacSCP/Features/Browser/FileBrowserView.swift
   - MacSCP/Features/Browser/FileBrowserWindow.swift
@@ -72,7 +74,8 @@ Cung cấp trình duyệt tập tin chuẩn Finder cho cả **Local**, **SFTP**,
 
 ## 4. Kiến trúc & Entry Points
 - **Views & Windows:** `FileBrowserWindow`, `FileBrowserView`, `NativeFileTableView`, `BreadcrumbView`, `QuickLookPreviewView`, `LocalPermissionRequestView`, `FileInfoWindow`, `FileInfoView`.
-- **ViewModels:** `FileBrowserViewModel` (hỗ trợ 3 initializer: SFTP, S3, Local), `FileInfoViewModel`.
+- **ViewModels:** `FileBrowserViewModel` nhận một `BrowserSessionProtocol` cho Local, SFTP hoặc S3. `FileInfoViewModel` hiển thị thông tin file.
+- **Session:** `DependencyContainer.makeFileSession(for:password:)` tạo session và repository tương ứng. Browser, Quick Look và Transfer của một pane dùng cùng repository. Khi mở editor, Browser chuyển cấu hình kết nối, thông tin xác thực và nội dung đã đọc để editor tạo phiên riêng.
 - **Services:** `NavigationService`, `ClipboardService`, `FileTypeService`, `LocalBookmarkService`.
 
 ---

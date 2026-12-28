@@ -60,51 +60,8 @@ struct FileEditorWindowData: Sendable {
     let filePath: String
     let fileName: String
     let content: String
-    let connectionId: UUID
-    // Connection details for saving
-    let host: String
-    let port: Int
-    let username: String
+    let connection: Connection
     let password: String
-    let authMethod: AuthMethod
-    let sshKeyId: UUID?
-    // S3-specific fields
-    let connectionType: ConnectionType
-    let s3Region: String?
-    let s3Bucket: String?
-    let s3Endpoint: String?
-
-    init(
-        filePath: String,
-        fileName: String,
-        content: String,
-        connectionId: UUID,
-        host: String,
-        port: Int,
-        username: String,
-        password: String,
-        authMethod: AuthMethod,
-        sshKeyId: UUID? = nil,
-        connectionType: ConnectionType = .sftp,
-        s3Region: String? = nil,
-        s3Bucket: String? = nil,
-        s3Endpoint: String? = nil
-    ) {
-        self.filePath = filePath
-        self.fileName = fileName
-        self.content = content
-        self.connectionId = connectionId
-        self.host = host
-        self.port = port
-        self.username = username
-        self.password = password
-        self.authMethod = authMethod
-        self.sshKeyId = sshKeyId
-        self.connectionType = connectionType
-        self.s3Region = s3Region
-        self.s3Bucket = s3Bucket
-        self.s3Endpoint = s3Endpoint
-    }
 }
 
 struct FileInfoWindowData: Sendable {

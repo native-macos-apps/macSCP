@@ -178,6 +178,6 @@ private extension EditorSyntaxHighlighter.Style {
           "tabWidth": 2
         }
         """,
-        fileRepository: FileRepository(sftpSession: SFTPSession())
+        session: LocalBrowserSession(repository: LocalFileRepository())
     ))
 }

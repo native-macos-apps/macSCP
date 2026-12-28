@@ -84,7 +84,7 @@ final class FileBrowserViewModel {
 
     // MARK: - Dependencies
     private let session: BrowserSessionProtocol
-    let fileRepository: FileRepositoryProtocol
+    var fileRepository: FileRepositoryProtocol { session.repository }
     private let clipboardService: ClipboardService
     private let windowManager: WindowManager
     private let navigationService = NavigationService()
@@ -95,92 +95,28 @@ final class FileBrowserViewModel {
         session.isLocal
     }
 
-    // MARK: - Initialization (SFTP)
+    // MARK: - Initialization
     init(
         connection: Connection,
-        sftpSession: SFTPSessionProtocol,
-        fileRepository: FileRepositoryProtocol,
+        session: BrowserSessionProtocol,
         clipboardService: ClipboardService,
         password: String,
-        sshKeyRepository: SSHKeyRepositoryProtocol = SSHKeyStorageService.shared,
+        initialPath: String? = nil,
         windowManager: WindowManager = .shared,
         transferSettings: TransferSettings = .shared,
         batchTransferCoordinator: BatchTransferCoordinator = .shared
     ) {
         self.connection = connection
         self.password = password
-        self.session = SFTPBrowserSession(
-            connection: connection,
-            password: password,
-            session: sftpSession,
-            sshKeyRepository: sshKeyRepository
-        )
-        self.fileRepository = fileRepository
+        self.session = session
         self.clipboardService = clipboardService
         self.windowManager = windowManager
         self.transferManager = FileTransferManager(
             coordinator: batchTransferCoordinator,
             transferSettings: transferSettings
         )
-        self.quickLookController = BrowserQuickLookController(fileRepository: fileRepository)
-    }
-
-    // MARK: - Initialization (S3)
-    init(
-        connection: Connection,
-        s3Session: S3SessionProtocol,
-        fileRepository: FileRepositoryProtocol,
-        clipboardService: ClipboardService,
-        secretAccessKey: String,
-        windowManager: WindowManager = .shared,
-        transferSettings: TransferSettings = .shared,
-        batchTransferCoordinator: BatchTransferCoordinator = .shared
-    ) {
-        self.connection = connection
-        self.password = secretAccessKey
-        self.session = S3BrowserSession(
-            connection: connection,
-            secretAccessKey: secretAccessKey,
-            session: s3Session
-        )
-        self.fileRepository = fileRepository
-        self.clipboardService = clipboardService
-        self.windowManager = windowManager
-        self.transferManager = FileTransferManager(
-            coordinator: batchTransferCoordinator,
-            transferSettings: transferSettings
-        )
-        self.quickLookController = BrowserQuickLookController(fileRepository: fileRepository)
-    }
-
-    // MARK: - Initialization (Local)
-    init(
-        localRepository: FileRepositoryProtocol,
-        clipboardService: ClipboardService,
-        initialPath: String? = nil,
-        windowManager: WindowManager = .shared,
-        transferSettings: TransferSettings = .shared,
-        batchTransferCoordinator: BatchTransferCoordinator = .shared
-    ) {
-        let startingPath = initialPath ?? LocalFileRepository.userHomeDirectory
-        self.connection = Connection(
-            id: UUID(),
-            name: "Mac",
-            host: "localhost",
-            username: NSUserName(),
-            connectionType: .local
-        )
-        self.password = ""
-        self.session = LocalBrowserSession()
-        self.fileRepository = localRepository
-        self.clipboardService = clipboardService
-        self.windowManager = windowManager
-        self.transferManager = FileTransferManager(
-            coordinator: batchTransferCoordinator,
-            transferSettings: transferSettings
-        )
-        self.quickLookController = BrowserQuickLookController(fileRepository: localRepository)
-        self.currentPath = startingPath
+        self.quickLookController = BrowserQuickLookController(fileRepository: session.repository)
+        self.currentPath = initialPath ?? (session.isLocal ? session.homePath() : "/")
     }
 
     // MARK: - Computed Properties
@@ -768,17 +704,8 @@ final class FileBrowserViewModel {
             filePath: file.path,
             fileName: file.name,
             content: content,
-            connectionId: connection.id,
-            host: connection.host,
-            port: connection.port,
-            username: connection.username,
-            password: password,
-            authMethod: connection.authMethod,
-            sshKeyId: connection.sshKeyId,
-            connectionType: connection.connectionType,
-            s3Region: connection.s3Region,
-            s3Bucket: connection.s3Bucket,
-            s3Endpoint: connection.s3Endpoint
+            connection: connection,
+            password: password
         )
         let windowId = windowManager.storeFileEditorData(data)
         pendingEditorWindowId = windowId

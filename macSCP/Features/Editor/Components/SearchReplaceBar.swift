@@ -121,6 +121,6 @@ struct SearchReplaceBar: View {
         filePath: "/test.txt",
         fileName: "test.txt",
         initialContent: "Hello, World! Hello again!",
-        fileRepository: FileRepository(sftpSession: SFTPSession())
+        session: LocalBrowserSession(repository: LocalFileRepository())
     ))
 }

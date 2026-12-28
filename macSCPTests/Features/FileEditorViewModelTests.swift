@@ -23,7 +23,7 @@ final class FileEditorViewModelTests: XCTestCase {
             filePath: "/test/file.txt",
             fileName: "file.txt",
             initialContent: testContent,
-            fileRepository: mockFileRepository
+            session: LocalBrowserSession(repository: mockFileRepository)
         )
     }
 

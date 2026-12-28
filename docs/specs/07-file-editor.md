@@ -2,8 +2,10 @@
 id: SPEC-07
 title: Built-in File Editor
 status: active
-last_updated: 2026-12-14
+last_updated: 2026-12-28
 related_files:
+  - MacSCP/Features/Browser/BrowserSession.swift
+  - MacSCP/App/DependencyContainer.swift
   - MacSCP/Features/Editor/FileEditorWindow.swift
   - MacSCP/Features/Editor/FileEditorView.swift
   - MacSCP/Features/Editor/FileEditorViewModel.swift
@@ -33,6 +35,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 ### Flow 1: Mở & Chỉnh sửa File
 1. Người dùng chọn mở/chỉnh sửa một file từ File Browser.
 2. Nội dung file được đọc qua `fileRepository.readFileContent(at:)` và nạp vào `FileEditorViewModel` trong cửa sổ `FileEditorWindow` (hỗ trợ mở nhiều cửa sổ song song).
+   - Với Local, editor dùng ngay nội dung File Browser đã đọc và dùng `LocalFileRepository` để lưu hoặc tải lại. Không khởi tạo phiên SFTP hay S3.
 3. Theo dõi trạng thái thay đổi (`hasChanges = content != savedContent`) để hiển thị chỉ báo chưa lưu trên `EditorHeaderView` / tiêu đề cửa sổ.
 4. `EditorStatusBar` hiển thị thời gian thực: số dòng (`lineCount`), số từ (`wordCount`), số ký tự (`characterCount`).
 5. Editor AppKit tô màu cú pháp cục bộ bằng Tree-sitter cho JSON (`.json`), Bash (`.sh`, `.bash`) và YAML (`.yaml`, `.yml`). Với dotenv (`.env`, `.env.*`, `*.env`), editor tô màu tên biến, giá trị, chú thích `#` và từ khóa `export`. Các file khác hiển thị văn bản thuần.
@@ -51,13 +54,15 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 - Hỗ trợ `replaceCurrent()` và `replaceAll()` (có tôn trọng `isCaseSensitive` và `isWholeWord`).
 
 ### Flow 4: Đóng cửa sổ & Dọn dẹp Session
-- Khi đóng `FileEditorWindow`, gọi `cleanup()` để ngắt kết nối `sftpSession` hoặc `s3Session` riêng (nếu editor tự sở hữu session).
+- Mỗi cửa sổ tạo `FileSessionProtocol` riêng qua `DependencyContainer.makeFileSession(for:password:)`. Đóng Browser hoặc chuyển pane vẫn cho phép editor lưu và tải lại.
+- Khi đóng cửa sổ, `cleanup()` gọi `session.disconnect()`. Nếu kết nối thất bại hoặc bị hủy, giải phóng phiên đó trước khi thử lại.
 - Nếu người dùng chọn lưu trong hộp thoại xác nhận, chỉ tự đóng khi lưu thành công và buffer đã sạch.
 
 ---
 
 ## 3. Data Models & Contracts
-- **`FileEditorViewModel`** (`@MainActor @Observable`): quản lý `content`, `savedContent`, `state: ViewState<Void>`, `error: AppError?`, trạng thái search/replace, và `fileRepository: FileRepositoryProtocol`.
+- **`FileEditorViewModel`** (`@MainActor @Observable`): quản lý `content`, `savedContent`, `state: ViewState<Void>`, `error: AppError?`, trạng thái search/replace, và `session: FileSessionProtocol`. Đọc và ghi văn bản qua `session.repository`.
+- **`FileEditorWindowData`** chứa đường dẫn, tên file, nội dung ban đầu, `Connection` và mật khẩu hoặc secret của phiên.
 - **Editable extensions (`RemoteFile.swift`):**
   - `.text`: `txt`, `md`, `markdown`, `rtf`, `log`
   - `.code`: `swift`, `js`, `ts`, `jsx`, `tsx`, `py`, `rb`, `go`, `rs`, `java`, `kt`, `c`, `cpp`, `h`, `hpp`, `m`, `mm`, `cs`, `php`, `html`, `htm`, `css`, `scss`, `sass`, `less`, `sql`, `sh`, `bash`, `zsh`, `fish`, `ps1`, `bat`, `cmd`
@@ -91,7 +96,7 @@ Cho phép người dùng mở và chỉnh sửa trực tiếp các file văn b�
 ## 7. Acceptance Criteria
 - [ ] Mở, sửa, lưu, reload, revert file trên cả SFTP, S3 và Local hoạt động chính xác.
 - [ ] Find, Find Next/Previous, Replace, Replace All với Case Sensitive & Whole Word trả về kết quả đúng.
-- [ ] Mở nhiều cửa sổ Editor cùng lúc hoạt động độc lập.
+- [ ] Mở nhiều cửa sổ Editor cùng lúc hoạt động độc lập. Ngắt kết nối Browser không làm mất khả năng lưu hoặc tải lại của Editor.
 - [ ] JSON, Bash, YAML và dotenv được tô màu khi mở và sau khi sửa. Màu không thay đổi nội dung, lựa chọn văn bản hoặc lịch sử Undo.
 - [ ] Với dotenv, dấu `#` trong giá trị có dấu nháy được tô cùng màu với giá trị. Enter, Tab và Shift+Tab dùng hành vi mặc định của AppKit.
 - [ ] Enter, Tab và Shift+Tab giữ đúng mức thụt lề và hoạt động với Undo.

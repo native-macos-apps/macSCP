@@ -365,22 +365,9 @@ final class CommanderViewModel {
         let targetPane = pane(for: position)
         let previousRemoteVM = detachRemoteViewModel(from: targetPane)
 
-        let browserVM: FileBrowserViewModel
-        if connection.connectionType == .s3 {
-            let s3Session = dependencyContainer.makeS3Session()
-            browserVM = dependencyContainer.makeS3FileBrowserViewModel(
-                connection: connection,
-                s3Session: s3Session,
-                secretAccessKey: password
-            )
-        } else {
-            let sftpSession = dependencyContainer.makeSFTPSession()
-            browserVM = dependencyContainer.makeFileBrowserViewModel(
-                connection: connection,
-                sftpSession: sftpSession,
-                password: password
-            )
-        }
+        let browserVM = dependencyContainer.makeFileBrowserViewModel(
+            connection: connection, password: password
+        )
 
         targetPane.contentType = .remote(connection)
         targetPane.browserViewModel = browserVM

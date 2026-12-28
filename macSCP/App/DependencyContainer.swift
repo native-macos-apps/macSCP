@@ -106,37 +106,38 @@ final class DependencyContainer: ObservableObject {
         )
     }
 
-    func makeFileBrowserViewModel(
-        connection: Connection,
-        sftpSession: SFTPSessionProtocol,
-        password: String
-    ) -> FileBrowserViewModel {
-        let fileRepository = makeFileRepository(session: sftpSession)
-        return FileBrowserViewModel(
-            connection: connection,
-            sftpSession: sftpSession,
-            fileRepository: fileRepository,
-            clipboardService: clipboardService,
-            password: password,
-            sshKeyRepository: sshKeyRepository,
-            windowManager: windowManager,
-            transferSettings: transferSettings,
-            batchTransferCoordinator: batchTransferCoordinator
-        )
+    // Each call owns a fresh transport shared only with its repository.
+    func makeFileSession(for connection: Connection, password: String) -> BrowserSessionProtocol {
+        switch connection.connectionType {
+        case .local:
+            return LocalBrowserSession(repository: makeLocalFileRepository())
+        case .sftp:
+            let session = makeSFTPSession()
+            return SFTPBrowserSession(
+                repository: makeFileRepository(session: session),
+                connection: connection, password: password,
+                session: session, sshKeyRepository: sshKeyRepository
+            )
+        case .s3:
+            let session = makeS3Session()
+            return S3BrowserSession(
+                repository: makeS3FileRepository(session: session),
+                connection: connection, secretAccessKey: password, session: session
+            )
+        }
     }
 
-    func makeS3FileBrowserViewModel(
+    func makeFileBrowserViewModel(
         connection: Connection,
-        s3Session: S3SessionProtocol,
-        secretAccessKey: String
+        password: String,
+        initialPath: String? = nil
     ) -> FileBrowserViewModel {
-        let fileRepository = makeS3FileRepository(session: s3Session)
-        return FileBrowserViewModel(
+        FileBrowserViewModel(
             connection: connection,
-            s3Session: s3Session,
-            fileRepository: fileRepository,
+            session: makeFileSession(for: connection, password: password),
             clipboardService: clipboardService,
-            secretAccessKey: secretAccessKey,
+            password: password,
+            initialPath: initialPath,
             windowManager: windowManager,
             transferSettings: transferSettings,
             batchTransferCoordinator: batchTransferCoordinator
@@ -168,29 +169,13 @@ final class DependencyContainer: ObservableObject {
     }()
 
     func makeLocalFileBrowserViewModel(initialPath: String? = nil) -> FileBrowserViewModel {
-        let localRepo = makeLocalFileRepository()
-        return FileBrowserViewModel(
-            localRepository: localRepo,
-            clipboardService: clipboardService,
-            initialPath: initialPath ?? testLocalDirectory?.path ?? LocalBookmarkService.shared.restoreAccess()?.path,
-            windowManager: windowManager,
-            transferSettings: transferSettings,
-            batchTransferCoordinator: batchTransferCoordinator
+        let connection = Connection(
+            name: "Mac", host: "localhost", username: NSUserName(), connectionType: .local
         )
-    }
-
-    func makeFileEditorViewModel(
-        filePath: String,
-        fileName: String,
-        content: String,
-        sftpSession: SFTPSessionProtocol
-    ) -> FileEditorViewModel {
-        let fileRepository = makeFileRepository(session: sftpSession)
-        return FileEditorViewModel(
-            filePath: filePath,
-            fileName: fileName,
-            initialContent: content,
-            fileRepository: fileRepository
+        return makeFileBrowserViewModel(
+            connection: connection,
+            password: "",
+            initialPath: initialPath ?? testLocalDirectory?.path ?? LocalBookmarkService.shared.restoreAccess()?.path
         )
     }
 
