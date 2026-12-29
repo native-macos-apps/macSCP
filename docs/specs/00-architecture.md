@@ -2,7 +2,7 @@
 id: SPEC-00
 title: Kiến trúc Tổng thể MacSCP
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 related_files:
   - build-local.sh
   - run-local.sh
@@ -79,9 +79,11 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 
 ## 5. Thư viện & Dependencies chính (SPM)
 
+Toàn bộ dependency bên ngoài được khai báo tập trung trong [Packages/MacSCPDeps/Package.swift](../../Packages/MacSCPDeps/Package.swift) (local Swift package `MacSCPDeps`), và `macSCP.xcodeproj` chỉ liên kết sản phẩm `MacSCPDeps`. Phiên bản vẫn được khóa trong `macSCP.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
+
 - **`swift-nio-ssh` & `SwiftNIO`**: Triển khai SSHv2 (SFTP pipelined + Interactive PTY Shell) bất đồng bộ hiệu năng cao.
 - **`SwiftTerm`**: Terminal emulator (VT100/Xterm) tích hợp trực tiếp trong ứng dụng cho phiên SSH tương tác.
-- **`aws-sdk-swift`**: Kết nối Amazon S3 và các dịch vụ S3-compatible (MinIO, DigitalOcean Spaces, Cloudflare R2, v.v.).
+- [aws-sdk-swift-s3](https://github.com/native-macos-apps/aws-sdk-swift-s3) cung cấp `AWSS3` và runtime dùng chung. Mỗi tag tương ứng với phiên bản AWS SDK Swift gốc. Tệp `UPSTREAM` ghi lại commit nguồn.
 - **`Sparkle`**: Cơ chế kiểm tra và cập nhật phiên bản tự động (`SPUStandardUpdaterController`, `appcast.xml`).
 
 ### Build local
@@ -96,7 +98,7 @@ Quản lý trạng thái giữa các cửa sổ được điều phối qua `Win
 ### Build trên GitHub Actions
 
 - Các target `macSCP`, `macSCPTests` và `macSCPUITests` dùng Swift 6 language mode trong Debug và Release. Target app tiếp tục mặc định cô lập trên `MainActor`. Các package bên ngoài dùng cấu hình của từng package.
-- Workflow unit tests và release dùng các phiên bản dependency đã ghi trong `Package.resolved`. Trước khi build, cả hai workflow ghi mục phê duyệt riêng cho `SwiftTermBuildInfoPlugin` vào `plugins.json` của SwiftPM. Nếu revision SwiftTerm khác fingerprint đã duyệt, job dừng trước khi build. `xcodebuild test` và `xcodebuild archive` vẫn bật xác thực build tool plugin.
+- Workflow unit tests và release dùng các phiên bản dependency đã ghi trong `Package.resolved`. Trước khi build, cả hai workflow ghi mục phê duyệt riêng cho `SwiftTermBuildInfoPlugin` và `SmithyCodeGeneratorPlugin` vào `plugins.json` của SwiftPM. Nếu revision `swiftterm` hoặc `smithy-swift` khác fingerprint đã duyệt, job dừng trước khi build. `xcodebuild test` và `xcodebuild archive` vẫn bật xác thực build tool plugin.
 
 ---
 

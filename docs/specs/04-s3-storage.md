@@ -2,7 +2,7 @@
 id: SPEC-04
 title: Amazon S3 & S3-Compatible Storage
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 related_debt:
   - docs/technical-debt.md#td-008
 related_files:
@@ -54,6 +54,7 @@ Cho phép người dùng duyệt và thao tác đối tượng trên **Amazon S3
 ---
 
 ## 4. Kiến trúc & Entry Points
+- `MacSCPDeps` lấy product `AWSS3` từ [aws-sdk-swift-s3](https://github.com/native-macos-apps/aws-sdk-swift-s3). Tránh liên kết đồng thời SDK đầy đủ vì các module runtime trùng tên.
 - **Session:** `S3Session` (`MacSCP/Data/S3/S3Session.swift`).
 - **Repository:** `S3FileRepository` (`MacSCP/Data/Repositories/S3FileRepository.swift`).
 - **UI Consumer:** `FileBrowserViewModel` (kích hoạt chế độ S3, cung cấp menu Copy Public URL / Copy Presigned URL).

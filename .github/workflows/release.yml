@@ -47,8 +47,8 @@ jobs:
           sudo xcode-select --switch /Applications/Xcode.app
           xcodebuild -version
 
-      - name: Approve SwiftTerm build tool plugin
-        run: bash .github/scripts/approve-swiftterm-plugin.sh
+      - name: Approve build tool plugins
+        run: bash .github/scripts/approve-build-tool-plugins.sh
 
       - name: Extract version
         id: version
