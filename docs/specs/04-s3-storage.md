@@ -2,10 +2,11 @@
 id: SPEC-04
 title: Amazon S3 & S3-Compatible Storage
 status: active
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 related_debt:
   - docs/technical-debt.md#td-008
 related_files:
+  - macSCPTests/Services/S3SDKTests.swift
   - MacSCP/Data/S3/S3Session.swift
   - MacSCP/Data/S3/S3SessionProtocol.swift
   - MacSCP/Data/Repositories/S3FileRepository.swift
@@ -80,6 +81,7 @@ Cho phép người dùng duyệt và thao tác đối tượng trên **Amazon S3
 ---
 
 ## 7. Acceptance Criteria
+- [x] Kiểm thử offline qua SDK với HTTP client giả lập cho kết nối tài khoản, kết nối bucket, phân trang và lỗi bucket không tồn tại.
 - [ ] Kết nối thành công với AWS S3 và ít nhất một S3-compatible endpoint (MinIO/R2/Spaces).
 - [ ] Duyệt bucket/prefix, upload/download, tạo/xóa/đổi tên/copy file & thư mục hoạt động chính xác.
 - [ ] Copy Public URL và Presigned URL hoạt động đúng và mở được object hợp lệ.
@@ -89,4 +91,4 @@ Cho phép người dùng duyệt và thao tác đối tượng trên **Amazon S3
 
 ## 8. Known Gaps & Technical Debt
 
-- [TD-008](../technical-debt.md#td-008) — Tạm hoãn bổ sung mock ở lớp AWS SDK cho `S3Session`.
+- [TD-008](../technical-debt.md#td-008) — Đã xử lý ngày 2026-12-30. `S3Session(httpClientEngine:)` cho phép kiểm thử request và giải mã XML qua `S3Client` thật. `S3Session()` giữ cấu hình HTTP mặc định của SDK.

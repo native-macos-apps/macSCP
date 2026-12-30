@@ -9,6 +9,7 @@ import AWSS3
 import AWSSDKIdentity
 import Foundation
 import Smithy
+import SmithyHTTPAPI
 import SmithyHTTPClientAPI
 import SmithyIdentity
 
@@ -19,7 +20,11 @@ actor S3Session: S3SessionProtocol {
     private(set) var bucketName = ""
     var pathResolver = S3PathResolver()
 
-    init() {}
+    private let httpClientEngine: (any HTTPClient)?
+
+    init(httpClientEngine: (any HTTPClient)? = nil) {
+        self.httpClientEngine = httpClientEngine
+    }
 
     func requireClient() throws -> S3Client {
         guard let client = s3 else {
@@ -53,6 +58,7 @@ actor S3Session: S3SessionProtocol {
                 region: region,
                 forcePathStyle: normalizedEndpoint == nil ? nil : true,
                 endpoint: normalizedEndpoint?.absoluteString,
+                httpClientEngine: httpClientEngine,
                 httpClientConfiguration: normalizedEndpoint?.scheme?.lowercased() == "http"
                     ? .init(protocolType: .http) : nil
             )

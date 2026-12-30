@@ -11,7 +11,7 @@ Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này
 | [TD-002](#td-002) | Scheme build local chưa được Git theo dõi | P2 | Đã xử lý |
 | [TD-004](#td-004) | Khôi phục sau khi app dừng giữa hai lần ghi | P2 | Đang mở |
 | [TD-007](#td-007) | Danh sách file cấp cao nhất trong snapshot cuối | P2 | Đang mở |
-| [TD-008](#td-008) | Thêm mock ở lớp AWS SDK cho S3Session | P2 | Tạm hoãn |
+| [TD-008](#td-008) | Thêm mock ở lớp AWS SDK cho S3Session | P2 | Đã xử lý |
 | [TD-009](#td-009) | Tô màu cú pháp theo snapshot toàn bộ file | P2 | Đang mở |
 | [TD-010](#td-010) | Grammar YAML ghim bản vá SwiftPM | P2 | Đang mở |
 | [TD-011](#td-011) | Chỉ mục số dòng được tạo lại khi thay đổi văn bản | P2 | Đang mở |
@@ -50,9 +50,11 @@ Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này
 
 **Thêm mock ở lớp AWS SDK cho S3Session**
 
-**Ưu tiên** P2 · **Trạng thái** Tạm hoãn
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý
 
-S3Session trực tiếp khởi tạo S3Client. Bản review đã kiểm thử bằng response giả lập. Bổ sung mock cho client SDK khi có công việc liên quan để kiểm tra giao tiếp qua lớp SDK. [S3Session.swift](../macSCP/Data/S3/S3Session.swift#L15-L58)
+Trước đây, các test dùng response giả lập nên chưa kiểm tra request do AWS SDK tạo ra. [S3Session.swift](../macSCP/Data/S3/S3Session.swift#L16-L70) cho phép truyền HTTP client của Smithy vào cấu hình `S3Client`. Khi không truyền, SDK vẫn chọn HTTP client mặc định.
+
+Hoàn thành ngày 2026-12-30. [S3SDKTests.swift](../macSCPTests/Services/S3SDKTests.swift#L6-L98) kiểm tra `ListBuckets`, `HeadBucket`, phân trang `ListObjectsV2` và xử lý HTTP 404 qua SDK thật với HTTP client giả lập. Chạy XCTest độc lập trên mã nguồn S3, cả 3 test mới và 2 test `S3EndpointTests` đều đạt.
 
 ### TD-009
 
