@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Approve build tool plugins
-        run: bash .github/scripts/approve-build-tool-plugins.sh
+        run: bash scripts/approve-plugins.sh
       - name: Run unit tests
         run: |
           xcodebuild -version

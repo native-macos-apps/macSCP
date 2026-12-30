@@ -7,9 +7,9 @@ related_files:
   - macSCP/Data/Keychain/KeychainStore.swift
   - macSCP/Data/Keychain/SSHKeyStorageService.swift
   - .github/workflows/release.yml
-  - .github/scripts/notarize-release-dmg.sh
-  - create-dmg.sh
-  - scripts/xcode-app-path.sh
+  - scripts/notarize-dmg.sh
+  - scripts/build-dmg.sh
+  - scripts/find-app-path.sh
   - MacSCP/Services/AppLockManager.swift
   - MacSCP/Services/BiometricAuthService.swift
   - MacSCP/Features/AppLock/AppLockView.swift
@@ -52,7 +52,8 @@ Gồm 4 tab (`SettingsTab`):
 - `MacSCPApp` khởi tạo `SPUStandardUpdaterController(startingUpdater: true, ...)`.
 - Nhóm cửa sổ chính đăng ký một mục **Check for Updates…** trong menu macSCP.
 - Menu **Check for Updates…** (`CheckForUpdatesView` + `CheckForUpdatesViewModel`) và các lần kiểm tra tự động cùng đọc feed khai báo tại `SUFeedURL` trong `macSCP/Info.plist`. [Feed Sparkle](https://raw.githubusercontent.com/native-macos-apps/macSCP/main/appcast.xml)
-- Workflow gọi `create-dmg.sh` để build cấu hình Release cho cả `arm64` và `x86_64`. Đóng gói, xác minh chữ ký, kiểm tra provisioning profile và đọc phiên bản macOS tối thiểu cho Sparkle cùng dùng app Release trong DerivedData của checkout hiện tại. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn và bookmark phạm vi ứng dụng.
+- Vì app bật App Sandbox, `macSCP/Info.plist` bật `SUEnableInstallerLauncherService` và `macSCP/macSCP.entitlements` khai báo `com.apple.security.temporary-exception.mach-lookup.global-name` cho `$(PRODUCT_BUNDLE_IDENTIFIER)-spks` và `$(PRODUCT_BUNDLE_IDENTIFIER)-spki` để Sparkle cài bản cập nhật qua XPC service.
+- Workflow gọi `scripts/build-dmg.sh` để build cấu hình Release cho cả `arm64` và `x86_64`. Đóng gói, xác minh chữ ký, kiểm tra provisioning profile và đọc phiên bản macOS tối thiểu cho Sparkle cùng dùng app Release trong DerivedData của checkout hiện tại. Chữ ký phải chứa entitlement App Sandbox, đọc/ghi thư mục do người dùng chọn, bookmark phạm vi ứng dụng và mach-lookup exception của Sparkle.
 - Lần chạy thủ công từ nhánh dùng Apple Development và provisioning profile của `com.macscp.macSCP`, giữ entitlement Keychain access group và lưu DMG làm artifact `macSCP-test-dmg` để cài trên máy Mac đã đăng ký. Runner lấy danh tính ký và profile từ Actions secrets, sau đó dọn keychain tạm và profile.
 - Bản phát hành theo tag ký các helper Sparkle, framework và app bằng Developer ID Application với hardened runtime và timestamp. App giữ entitlement sandbox và dùng Keychain đăng nhập của macOS. Workflow ký DMG, chờ Apple notarize, đính kèm ticket và xác thực bằng Gatekeeper.
 - Có thể chạy lại bản chưa công bố từ `main` bằng tham số `release_tag`. Workflow build mã app từ tag và dùng script đóng gói của revision workflow hiện hành.

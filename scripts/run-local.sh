@@ -1,13 +1,13 @@
 #!/bin/bash
 # ==============================================================================
-# macSCP Local Build Script
+# macSCP Local Run Script
 # Builds macSCP using the 'macSCP' scheme and 'Debug' configuration
-# (signed with the configured Apple Development team).
+# (signed with the configured Apple Development team), then launches it.
 # ==============================================================================
 
 set -eo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 APP_NAME="macSCP"
 APP_BUNDLE="${APP_NAME}.app"
 SCHEME="macSCP"
@@ -23,7 +23,6 @@ XCODE_ARGS=(
 )
 
 INSTALL=false
-OPEN_APP=false
 
 # Parse flags
 for arg in "$@"; do
@@ -31,21 +30,17 @@ for arg in "$@"; do
         --install|-i)
             INSTALL=true
             ;;
-        --open|-o)
-            OPEN_APP=true
-            ;;
         --help|-h)
-            echo "Usage: ./build-local.sh [options]"
+            echo "Usage: ./scripts/run-local.sh [options]"
             echo ""
             echo "Options:"
-            echo "  --install, -i   Copy built app to /Applications"
-            echo "  --open, -o      Open the app immediately after building"
+            echo "  --install, -i   Copy built app to /Applications before launching"
             echo "  --help, -h      Show this help message"
             exit 0
             ;;
         *)
             echo "Unknown option: $arg"
-            echo "Run ./build-local.sh --help for options."
+            echo "Run ./scripts/run-local.sh --help for options."
             exit 1
             ;;
     esac
@@ -72,24 +67,20 @@ if command -v xcpretty >/dev/null 2>&1; then
 fi
 PATH="${XCODE_PATH}" /usr/bin/xcodebuild build "${XCODE_ARGS[@]}" 2>&1 | "${BUILD_FORMATTER}"
 
-LOCAL_APP="$("$PROJECT_DIR/scripts/xcode-app-path.sh" "$CONFIGURATION")"
+LOCAL_APP="$("$PROJECT_DIR/scripts/find-app-path.sh" "$CONFIGURATION")"
 
 echo ""
 echo "✅ Build succeeded!"
 echo "📍 App bundle: ${LOCAL_APP}"
 
+TARGET_TO_OPEN="${LOCAL_APP}"
 if [ "${INSTALL}" = true ]; then
     echo "📦 Installing to /Applications/${APP_BUNDLE}..."
     rm -rf "/Applications/${APP_BUNDLE}"
     cp -R "${LOCAL_APP}" "/Applications/"
-    echo "✨ Installed successfully to /Applications/${APP_BUNDLE}"
+    TARGET_TO_OPEN="/Applications/${APP_BUNDLE}"
+    echo "✨ Installed successfully to ${TARGET_TO_OPEN}"
 fi
 
-if [ "${OPEN_APP}" = true ]; then
-    TARGET_TO_OPEN="${LOCAL_APP}"
-    if [ "${INSTALL}" = true ]; then
-        TARGET_TO_OPEN="/Applications/${APP_BUNDLE}"
-    fi
-    echo "🎉 Launching ${TARGET_TO_OPEN}..."
-    open -n "${TARGET_TO_OPEN}"
-fi
+echo "🎉 Launching ${TARGET_TO_OPEN}..."
+open -n "${TARGET_TO_OPEN}"

@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 version="${MACSCP_VERSION:-}"
 if [ -z "$version" ]; then
@@ -70,7 +70,7 @@ xcodebuild build \
     OTHER_CODE_SIGN_FLAGS="$code_sign_flags" \
     MACSCP_RELEASE_PROVISIONING_PROFILE="$signing_profile"
 
-app="$(./scripts/xcode-app-path.sh Release)"
+app="$(./scripts/find-app-path.sh Release)"
 architectures=" $(lipo -archs "$app/Contents/MacOS/macSCP") "
 if [[ "$architectures" != *" arm64 "* || "$architectures" != *" x86_64 "* ]]; then
     echo "The release app must contain both arm64 and x86_64 executables." >&2
@@ -98,6 +98,23 @@ for key in \
     'com\.apple\.security\.files\.bookmarks\.app-scope'; do
     if [ "$(plutil -extract "$key" raw -expect bool "$entitlements")" != true ]; then
         echo "Missing or disabled entitlement: ${key//\\/}" >&2
+        exit 1
+    fi
+done
+bundle_id="$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")"
+if [ "$(plutil -extract SUEnableInstallerLauncherService raw -expect bool "$app/Contents/Info.plist" 2>/dev/null || true)" != true ]; then
+    echo "Missing or disabled Info.plist key: SUEnableInstallerLauncherService" >&2
+    exit 1
+fi
+mach_lookup_count="$(plutil -extract 'com\.apple\.security\.temporary-exception\.mach-lookup\.global-name' raw -expect array "$entitlements" 2>/dev/null || echo 0)"
+mach_lookup_exceptions=""
+for ((i = 0; i < mach_lookup_count; i++)); do
+    mach_lookup_exceptions+="$(plutil -extract "com\\.apple\\.security\\.temporary-exception\\.mach-lookup\\.global-name.$i" raw "$entitlements")"$'\n'
+done
+for suffix in spks spki; do
+    expected_service="$bundle_id-$suffix"
+    if ! printf '%s' "$mach_lookup_exceptions" | grep -Fqx "$expected_service"; then
+        echo "Missing Sparkle sandbox mach-lookup entitlement: $expected_service" >&2
         exit 1
     fi
 done

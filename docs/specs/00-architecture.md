@@ -4,9 +4,8 @@ title: Kiến trúc Tổng thể MacSCP
 status: active
 last_updated: 2026-12-29
 related_files:
-  - build-local.sh
-  - run-local.sh
-  - scripts/xcode-app-path.sh
+  - scripts/run-local.sh
+  - scripts/find-app-path.sh
   - MacSCP/App/MacSCPApp.swift
   - MacSCP/App/DependencyContainer.swift
   - MacSCP/Data/SwiftData/DataStore.swift
@@ -88,10 +87,10 @@ Toàn bộ dependency bên ngoài được khai báo tập trung trong [Packages
 
 ### Build local
 
-- `./run-local.sh` dùng scheme `macSCP` và cấu hình `Debug` (team `PVTM39BSFL`), rồi mở trực tiếp `Build/Products/Debug/macSCP.app` trong DerivedData. Chỉ tùy chọn `--install` chép ứng dụng vào `/Applications`.
+- `./scripts/run-local.sh` dùng scheme `macSCP` và cấu hình `Debug` (team `PVTM39BSFL`), rồi mở trực tiếp `Build/Products/Debug/macSCP.app` trong DerivedData. Chỉ tùy chọn `--install` chép ứng dụng vào `/Applications`.
 - Mỗi lượt build gọi `xcodebuild` một lần với đường dẫn DerivedData mặc định. Debug và Release của cùng một checkout dùng chung thư mục dự án trong `~/Library/Developer/Xcode/DerivedData`. Các script không tạo `build/` hoặc `.build/` ở gốc dự án.
-- `scripts/xcode-app-path.sh` đối chiếu `WorkspacePath` trong `info.plist` với `macSCP.xcodeproj` của checkout đang chạy. Script dừng nếu không xác định được duy nhất một app của cấu hình yêu cầu.
-- `build-local.sh` truyền `MARKETING_VERSION` và `CURRENT_PROJECT_VERSION` để Xcode tạo `Info.plist`. Script ưu tiên `MACSCP_VERSION` và `MACSCP_BUILD_NUMBER`. Khi không có giá trị ghi đè, script lấy version từ Git tag `v*` gần nhất nếu đúng dạng `vX.Y.Z` và lấy build number theo ngày (`MMDDYYYY`). Nếu không xác định được version hợp lệ, Xcode dùng `MARKETING_VERSION` của project.
+- `scripts/find-app-path.sh` đối chiếu `WorkspacePath` trong `info.plist` với `macSCP.xcodeproj` của checkout đang chạy. Script dừng nếu không xác định được duy nhất một app của cấu hình yêu cầu.
+- `scripts/run-local.sh` truyền `MARKETING_VERSION` và `CURRENT_PROJECT_VERSION` để Xcode tạo `Info.plist`. Script ưu tiên `MACSCP_VERSION` và `MACSCP_BUILD_NUMBER`. Khi không có giá trị ghi đè, script lấy version từ Git tag `v*` gần nhất nếu đúng dạng `vX.Y.Z` và lấy build number theo ngày (`MMDDYYYY`). Nếu không xác định được version hợp lệ, Xcode dùng `MARKETING_VERSION` của project.
 - Các lần chạy dùng lại dữ liệu trung gian và cache SwiftPM trong DerivedData của Xcode. Script cố định `PATH` của công cụ build và dùng pipe cho log để đầu vào của các tác vụ build ổn định giữa các phiên terminal. SwiftPM bỏ kiểm tra cập nhật và dùng thẳng `Package.resolved` khi build local.
 - Hai lần build liên tiếp mà mã nguồn, toolchain, cấu hình và dependency không đổi phải dùng lại kết quả biên dịch Swift/C.
 

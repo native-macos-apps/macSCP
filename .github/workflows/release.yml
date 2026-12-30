@@ -48,7 +48,7 @@ jobs:
           xcodebuild -version
 
       - name: Approve build tool plugins
-        run: bash .github/scripts/approve-build-tool-plugins.sh
+        run: bash scripts/approve-plugins.sh
 
       - name: Extract version
         id: version
@@ -85,7 +85,7 @@ jobs:
               exit 1
             fi
             # Keep the app source at the tag and use the packaging scripts from this workflow revision.
-            git restore --source="$GITHUB_WORKFLOW_SHA" -- create-dmg.sh scripts/xcode-app-path.sh .github/scripts/notarize-release-dmg.sh
+            git restore --source="$GITHUB_WORKFLOW_SHA" -- scripts/build-dmg.sh scripts/find-app-path.sh scripts/notarize-dmg.sh
           fi
 
       - name: Build Apple Development-signed app and create test DMG
@@ -144,8 +144,8 @@ jobs:
           cp "$work_dir/macSCP.provisionprofile" "$installed_profile"
 
           MACSCP_SIGNING_IDENTITY="$identity" MACSCP_SIGNING_TEAM="$team" \
-            MACSCP_SIGNING_PROFILE="$profile_uuid" ./create-dmg.sh
-          app="$(./scripts/xcode-app-path.sh Release)"
+            MACSCP_SIGNING_PROFILE="$profile_uuid" ./scripts/build-dmg.sh
+          app="$(./scripts/find-app-path.sh Release)"
           cmp "$installed_profile" "$app/Contents/embedded.provisionprofile"
 
       - name: Build, sign, and notarize release DMG
@@ -163,7 +163,7 @@ jobs:
           APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
           APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
         run: |
-          bash .github/scripts/notarize-release-dmg.sh
+          bash scripts/notarize-dmg.sh
           echo "dmg_name=$APP_NAME-$MACSCP_VERSION.dmg" >> "$GITHUB_OUTPUT"
 
       - name: Upload DMG for manual testing
@@ -191,7 +191,7 @@ jobs:
           SIGN_UPDATE="$RUNNER_TEMP/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
           ED_SIGNATURE=$(printf '%s\n' "$SPARKLE_PRIVATE_KEY" | "$SIGN_UPDATE" --ed-key-file - -p "$DMG_NAME")
           test -n "$ED_SIGNATURE"
-          APP_PLIST="$(./scripts/xcode-app-path.sh Release)/Contents/Info.plist"
+          APP_PLIST="$(./scripts/find-app-path.sh Release)/Contents/Info.plist"
           DMG_SIZE=$(stat -f%z "$DMG_NAME")
           MINIMUM_SYSTEM_VERSION=$(plutil -extract LSMinimumSystemVersion raw "$APP_PLIST")
 
