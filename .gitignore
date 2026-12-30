@@ -42,7 +42,6 @@ Packages/*
 /aws-sdk-swift-s3/
 Package.pins
 Package.resolved
-*.xcodeproj
 # .swiftpm
 
 .build/

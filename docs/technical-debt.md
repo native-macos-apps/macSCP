@@ -8,7 +8,7 @@ Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này
 
 | Mã | Khoản nợ | Ưu tiên | Trạng thái |
 | --- | --- | --- | --- |
-| [TD-002](#td-002) | Scheme build local chưa được Git theo dõi | P2 | Đang mở |
+| [TD-002](#td-002) | Scheme build local chưa được Git theo dõi | P2 | Đã xử lý |
 | [TD-004](#td-004) | Khôi phục sau khi app dừng giữa hai lần ghi | P2 | Đang mở |
 | [TD-007](#td-007) | Danh sách file cấp cao nhất trong snapshot cuối | P2 | Đang mở |
 | [TD-008](#td-008) | Thêm mock ở lớp AWS SDK cho S3Session | P2 | Tạm hoãn |
@@ -24,9 +24,11 @@ Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này
 
 **Scheme build local chưa được Git theo dõi**
 
-**Ưu tiên** P2 · **Trạng thái** Đang mở
+**Ưu tiên** P2 · **Trạng thái** Đã xử lý
 
-[build-local.sh:13](../build-local.sh#L13) yêu cầu scheme `macSCP`. [.gitignore:43](../.gitignore#L43) loại thư mục dự án khỏi các tệp mới được theo dõi, nên bản checkout mới có thể thiếu shared scheme dù đã có project và script. Theo dõi tệp shared scheme `macSCP.xcscheme` và xác nhận `./build-local.sh` từ một checkout mới.
+[scripts/run-local.sh:13](../scripts/run-local.sh#L13) yêu cầu scheme `macSCP`. Trước đây `.gitignore` chứa `*.xcodeproj` nên `macSCP.xcodeproj/xcshareddata/xcschemes/macSCP.xcscheme` bị bỏ qua khi theo dõi tệp mới.
+
+**Giải quyết 2026-12-30.** Đã xóa dòng `*.xcodeproj` khỏi [.gitignore](../.gitignore#L42-L45) (`xcuserdata/` vẫn bị loại ở dòng 6) và theo dõi `macSCP.xcodeproj/xcshareddata/xcschemes/macSCP.xcscheme` trong Git. Kiểm chứng bằng `git check-ignore`, `git ls-files` và `xcodebuild -list -project macSCP.xcodeproj` xác nhận `macSCP` xuất hiện trong mục Schemes.
 
 ### TD-004
 
@@ -85,7 +87,7 @@ S3Session trực tiếp khởi tạo S3Client. Bản review đã kiểm thử b�
 
 **Ưu tiên** P2 · **Trạng thái** Đã xử lý
 
-Bản v1.0.0 ký app ad hoc nên Gatekeeper có thể cảnh báo khi mở bản tải từ GitHub Releases. Từ v1.0.1, workflow ký các helper Sparkle và app bằng Developer ID Application với hardened runtime, sau đó ký, notarize và đính kèm ticket cho DMG. [create-dmg.sh:67](../create-dmg.sh#L67) · [notarize-release-dmg.sh:48](../.github/scripts/notarize-release-dmg.sh#L48)
+Bản v1.0.0 ký app ad hoc nên Gatekeeper có thể cảnh báo khi mở bản tải từ GitHub Releases. Từ v1.0.1, workflow ký các helper Sparkle và app bằng Developer ID Application với hardened runtime, sau đó ký, notarize và đính kèm ticket cho DMG. [build-dmg.sh:67](../scripts/build-dmg.sh#L67) · [notarize-dmg.sh:48](../scripts/notarize-dmg.sh#L48)
 
 **Kiểm chứng 2026-12-11.** Workflow đã phát hành DMG và cập nhật appcast Sparkle. Trên máy Mac, `stapler validate` xác nhận ticket của DMG tải từ GitHub Releases. `spctl` chấp nhận cả DMG lẫn app bên trong với nguồn `Notarized Developer ID`. [Lượt phát hành v1.0.1](https://github.com/native-macos-apps/macSCP/actions/runs/48768859113)
 
