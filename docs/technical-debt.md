@@ -16,7 +16,7 @@ Mã TD cao nhất đã cấp là `TD-044`. Dùng số tiếp theo sau mốc này
 | [TD-010](#td-010) | Grammar YAML ghim bản vá SwiftPM | P2 | Đang mở |
 | [TD-011](#td-011) | Chỉ mục số dòng được tạo lại khi thay đổi văn bản | P2 | Đang mở |
 | [TD-043](#td-043) | Ký Developer ID và notarize DMG phát hành công khai | P2 | Đã xử lý |
-| [TD-044](#td-044) | Xác minh lưu SSH key trong app host trên macOS | P1 | Đang mở |
+| [TD-044](#td-044) | Xác minh lưu SSH key trong app host trên macOS | P1 | Đã xử lý |
 
 ## Chi tiết từng khoản
 
@@ -97,8 +97,10 @@ Bản v1.0.0 ký app ad hoc nên Gatekeeper có thể cảnh báo khi mở bản
 
 **Xác minh lưu SSH key trong app host trên macOS**
 
-**Ưu tiên** P1 · **Trạng thái** Đang mở
+**Ưu tiên** P1 · **Trạng thái** Đã xử lý
 
 Ngày 2026-12-28, `macSCPTests/Services/SSHKeychainIntegrationTests.swift:7-28` chạy bằng XCTest độc lập gặp `OSStatus -50` tại `macSCP/Data/Keychain/KeychainStore.swift:27-33`. Truy vấn tối giản và kiểm tra trạng thái Keychain cũng thất bại trong môi trường này. Chưa xác định ứng dụng có gặp lỗi khi nhập khóa hay không. Unit test dùng bộ nhớ không kiểm chứng được quyền truy cập Keychain của app.
 
-Chạy `SSHKeychainIntegrationTests` với `MACSCP_RUN_KEYCHAIN_TESTS=1` trong app host của Xcode trên máy Mac đã đăng nhập. Xác minh lưu, đọc lại và xóa thành công. Nếu tái hiện, kiểm tra truy vấn và chữ ký của bản build trước khi điều chỉnh cấu hình Keychain.
+**Kiểm chứng 2026-12-30.** Chạy `TEST_RUNNER_MACSCP_RUN_KEYCHAIN_TESTS=1 xcodebuild test -project macSCP.xcodeproj -scheme macSCP -destination 'platform=macOS' -only-testing:macSCPTests/SSHKeychainIntegrationTests` trong app host `macSCP.app` trên macOS đã đăng nhập. Kết quả `TEST SUCCEEDED`: `testSaveReadDeleteUsingSystemKeychain` pass (0.234s), xác nhận lưu, đọc lại và xóa SSH key Ed25519 qua Keychain hệ thống đều thành công, không tái hiện `OSStatus -50`.
+
+*(Lưu ý phụ: Security framework cảnh báo Performance Diagnostics về việc gọi Keychain API trên main thread vì test được đánh dấu `@MainActor`.)*

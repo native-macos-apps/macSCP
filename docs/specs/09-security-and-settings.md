@@ -2,7 +2,7 @@
 id: SPEC-09
 title: Bảo mật Ứng dụng (App Lock), Cài đặt & Tự động Cập nhật
 status: active
-last_updated: 2026-12-28
+last_updated: 2026-12-30
 related_files:
   - macSCP/Data/Keychain/KeychainStore.swift
   - macSCP/Data/Keychain/SSHKeyStorageService.swift
@@ -114,5 +114,5 @@ Gồm 4 tab (`SettingsTab`):
 
 ## 8. Known Gaps & Technical Debt
 
-- [TD-044](../technical-debt.md#td-044) — Xác minh lưu SSH key trong app host trên macOS.
+- Đã xác minh lưu, đọc lại và xóa SSH key qua Keychain hệ thống trong app host `macSCP.app` bằng `SSHKeychainIntegrationTests` với `MACSCP_RUN_KEYCHAIN_TESTS=1` (2026-12-30). [TD-044](../technical-debt.md#td-044)
 - v1.0.1 đã hoàn thành kiểm tra Developer ID và notarization cho bản phát hành công khai. [TD-043](../technical-debt.md#td-043)
